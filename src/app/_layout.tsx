@@ -7,12 +7,17 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated';
 
 import { Actions, setupNotifications } from '@/lib/notifications';
 import { useReminders } from '@/store/reminders';
 import { Night } from '@/theme/palette';
 
 SplashScreen.preventAutoHideAsync();
+
+// O useDerivedValue calcula o valor inicial durante o render (comportamento da
+// própria biblioteca, usado pela grade do quadro); o modo estrito acusaria isso.
+configureReanimatedLogger({ level: ReanimatedLogLevel.warn, strict: false });
 
 /** Responde às ações das notificações ("Feito", "Mais 10 min") e ao toque. */
 function useNotificationActions() {

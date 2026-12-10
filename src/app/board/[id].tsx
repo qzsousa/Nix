@@ -25,7 +25,6 @@ export default function BoardScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const board = useBoards((s) => s.boards.find((b) => b.id === id));
   const updateBoard = useBoards((s) => s.updateBoard);
-  const [zoomLabel, setZoomLabel] = useState(Math.round((board?.camera.scale ?? 1) * 100));
 
   const initial = useMemo<Camera>(() => {
     const c = board?.camera;
@@ -34,6 +33,7 @@ export default function BoardScreen() {
     // A câmera inicial só é lida ao abrir o board.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const [zoomLabel, setZoomLabel] = useState(Math.round(initial.scale * 100));
 
   const onCameraEnd = useCallback(
     (cam: Camera) => {
@@ -44,9 +44,23 @@ export default function BoardScreen() {
   );
 
   const actionsRef = useRef<ReturnType<typeof useBoardActions> | null>(null);
-  const onBackgroundTap = useCallback(() => actionsRef.current?.setSelectedId(null), []);
+  // Um toque num item também chega ao gesto do fundo; este carimbo evita que
+  // o fundo desfaça a seleção (ou crie uma nota) logo depois do item agir.
+  const lastItemTouch = useRef(0);
+  const touchedItemRecently = () => Date.now() - lastItemTouch.current < 400;
+  const onBackgroundTap = useCallback(() => {
+    if (!touchedItemRecently()) actionsRef.current?.setSelectedId(null);
+  }, []);
   const onBackgroundDoubleTap = useCallback((wx: number, wy: number) => {
-    actionsRef.current?.addAt('sticky', wx, wy);
+    if (!touchedItemRecently()) actionsRef.current?.addAt('sticky', wx, wy);
+  }, []);
+  const onItemSelect = useCallback((id: string) => {
+    lastItemTouch.current = Date.now();
+    actionsRef.current?.setSelectedId(id);
+  }, []);
+  const onItemDoubleTap = useCallback((id: string) => {
+    lastItemTouch.current = Date.now();
+    actionsRef.current?.onDoubleTap(id);
   }, []);
   const { camX, camY, scale, gesture, animateTo } = useBoardCamera({
     initial,
@@ -61,6 +75,8 @@ export default function BoardScreen() {
   useEffect(() => {
     actionsRef.current = actions;
   });
+  const { setEditingId } = actions;
+  const closeEditor = useCallback(() => setEditingId(null), [setEditingId]);
 
   const world = useAnimatedStyle(() => ({
     transform: [
@@ -94,9 +110,9 @@ export default function BoardScreen() {
                 selected={item.id === actions.selectedId}
                 scale={scale}
                 accent={t.accent.main}
-                onSelect={actions.setSelectedId}
+                onSelect={onItemSelect}
                 onMove={actions.move}
-                onDoubleTap={actions.onDoubleTap}
+                onDoubleTap={onItemDoubleTap}
               />
             ))}
           </Animated.View>
@@ -136,14 +152,15 @@ export default function BoardScreen() {
         <AddMenu onAdd={(k) => actions.addAt(k)} bottom={insets.bottom + 20} />
       )}
 
-      <TextEditSheet
-        key={actions.editing?.id ?? 'none'}
-        visible={actions.editing !== null}
-        value={actions.editing?.text ?? ''}
-        title={actions.editing?.kind === 'emoji' ? 'Emoji' : 'Texto'}
-        onClose={() => actions.setEditingId(null)}
-        onSave={actions.saveText}
-      />
+      {actions.editing ? (
+        <TextEditSheet
+          key={actions.editing.id}
+          value={actions.editing.text}
+          title={actions.editing.kind === 'emoji' ? 'Emoji' : 'Texto'}
+          onClose={closeEditor}
+          onSave={actions.saveText}
+        />
+      ) : null}
     </View>
   );
 }

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOutDown, useAnimatedStyle, useSharedValue, withSpring, ZoomIn } from 'react-native-reanimated';
 
 import { NixText } from '@/components/NixText';
@@ -85,15 +85,25 @@ export function ItemToolbar({ onAction, bottom }: { onAction: (a: ItemAction) =>
   );
 }
 
-/** Folha para editar o texto de um item. */
-export function TextEditSheet({ value, visible, onClose, onSave, title }: { value: string; visible: boolean; onClose: () => void; onSave: (v: string) => void; title: string }) {
+/**
+ * Folha para editar o texto de um item. É uma camada sobre a tela (não um
+ * Modal nativo), que se mostrou instável ao abrir e fechar várias vezes.
+ */
+export function TextEditSheet({ value, onClose, onSave, title }: { value: string; onClose: () => void; onSave: (v: string) => void; title: string }) {
   const t = useNixTheme();
   const [text, setText] = useState(value);
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onClose();
+      return true;
+    });
+    return () => sub.remove();
+  }, [onClose]);
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Animated.View entering={FadeIn} style={StyleSheet.absoluteFill} />
-      </Pressable>
+    <View style={StyleSheet.absoluteFill}>
+      <Animated.View entering={FadeIn.duration(180)} style={StyleSheet.absoluteFill}>
+        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Fechar" />
+      </Animated.View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.sheetWrap} pointerEvents="box-none">
         <Animated.View entering={ZoomIn.springify()} style={[styles.sheet, { borderColor: t.border }]}>
           <NixText variant="label">{title}</NixText>
@@ -110,7 +120,7 @@ export function TextEditSheet({ value, visible, onClose, onSave, title }: { valu
           </PressableScale>
         </Animated.View>
       </KeyboardAvoidingView>
-    </Modal>
+    </View>
   );
 }
 

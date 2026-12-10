@@ -28,7 +28,8 @@ export function ItemContent({ item }: { item: BoardItem }) {
       );
     case 'goal':
       return (
-        <View style={[styles.fill, styles.goal, { borderColor: `${item.color}88`, backgroundColor: `${item.color}1F` }]}>
+        <View style={[styles.fill, styles.goal, { borderColor: `${item.color}88` }]}>
+          <View pointerEvents="none" style={[styles.goalTint, { backgroundColor: `${item.color}1F` }]} />
           <Ionicons name={item.done ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={item.done ? Night.success : item.color} />
           <Text style={[styles.goalText, item.done && styles.done]} numberOfLines={2}>
             {item.text}
@@ -66,7 +67,8 @@ const styles = StyleSheet.create({
   tape: { position: 'absolute', top: -8, alignSelf: 'center', width: 60, height: 18, backgroundColor: 'rgba(255,255,255,0.35)', borderRadius: 3 },
   stickyText: { fontFamily: Fonts.displayItalic, fontSize: 19, lineHeight: 25, color: '#120F2A' },
   bigText: { fontFamily: Fonts.display, fontSize: 34, lineHeight: 40, textShadowRadius: 14, textShadowOffset: { width: 0, height: 0 } },
-  goal: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1 },
+  goal: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, backgroundColor: '#15132C', overflow: 'hidden' },
+  goalTint: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   goalText: { flex: 1, fontFamily: Fonts.bodyBold, fontSize: 15, color: Night.text },
   done: { textDecorationLine: 'line-through', opacity: 0.6 },
   polaroid: { backgroundColor: '#F4F1EA', padding: 10, paddingBottom: 0, borderRadius: 4 },

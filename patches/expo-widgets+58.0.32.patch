@@ -1,0 +1,15 @@
+diff --git a/node_modules/expo-widgets/layout-registry.metro.config.js b/node_modules/expo-widgets/layout-registry.metro.config.js
+index 8b3e1c7..189a5e7 100644
+--- a/node_modules/expo-widgets/layout-registry.metro.config.js
++++ b/node_modules/expo-widgets/layout-registry.metro.config.js
+@@ -17,7 +17,9 @@ function isFileSpecifier(moduleName) {
+ config.resolver = {
+   ...config.resolver,
+   resolveRequest(context, moduleName, platform) {
+-    if (isFileSpecifier(moduleName)) {
++    // Metro pede o runtime por especificadores virtuais (ex.: `metro:runtime/polyfills/require`);
++    // transformá-los em módulo vazio remove `__d`/`__r` do bundle.
++    if (isFileSpecifier(moduleName) || moduleName.startsWith('metro:')) {
+       return baseResolveRequest(context, moduleName, platform);
+     }
+     if (moduleName === 'expo-widgets') {

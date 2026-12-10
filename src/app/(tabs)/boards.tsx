@@ -102,12 +102,17 @@ function BoardThumb({ board }: { board: Board }) {
             top: `${8 + ((i.y - minY) / spanY) * 70}%`,
             width: Math.max(8, (i.w / spanX) * 120),
             height: Math.max(8, (i.h / spanY) * 80),
-            borderRadius: i.kind === 'emoji' ? 99 : 3,
-            backgroundColor: i.kind === 'image' ? '#F4F1EA' : i.color,
-            opacity: 0.85,
-            transform: [{ rotate: `${i.rotation}deg` }],
-          }}
-        />
+          }}>
+          <View
+            style={{
+              flex: 1,
+              borderRadius: i.kind === 'emoji' ? 99 : 3,
+              backgroundColor: i.kind === 'image' ? '#F4F1EA' : i.color,
+              opacity: 0.85,
+              transform: [{ rotate: `${i.rotation}deg` }],
+            }}
+          />
+        </Animated.View>
       ))}
     </View>
   );

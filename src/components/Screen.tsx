@@ -60,5 +60,5 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { flex: 1 },
   padded: { paddingHorizontal: 20 },
-  glow: { position: 'absolute', top: -120, height: 420, borderRadius: 400 },
+  glow: { position: 'absolute', top: -120, height: 420, borderRadius: 400, overflow: 'hidden' },
 });

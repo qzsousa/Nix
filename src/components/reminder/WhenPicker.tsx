@@ -74,7 +74,7 @@ function Step({ icon, onPress, label }: { icon: 'add' | 'remove'; onPress: () =>
 
 const styles = StyleSheet.create({
   clock: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 22 },
-  time: { fontFamily: Fonts.display, fontSize: 48, letterSpacing: -1, minWidth: 140, textAlign: 'center' },
+  time: { fontFamily: Fonts.display, fontSize: 48, lineHeight: 64, letterSpacing: -1, minWidth: 140, textAlign: 'center', includeFontPadding: false },
   step: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
 });

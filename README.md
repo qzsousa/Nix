@@ -13,8 +13,8 @@ App mobile noturno e etéreo (React Native + Expo SDK 58) com três partes:
    grade de pontos; notas adesivas, textos, metas marcáveis, fotos (polaroid) e
    emojis; arrastar, girar, redimensionar, recolorir, trazer para frente.
 
-Personalização em **Ajustes**: seu nome, cor de acento (Aurora, Ciano, Nebulosa,
-Âmbar, Menta), tom padrão da IA, estrelas animadas, vibração e títulos com serifa.
+Personalização em **Ajustes**: seu nome, tema (Sombrio ou Penumbra), cor de destaque
+(Carmesim, Vinho, Ouro velho, Ametista, Prata), tom padrão da IA, vibração e títulos com serifa.
 
 ## Rodar
 

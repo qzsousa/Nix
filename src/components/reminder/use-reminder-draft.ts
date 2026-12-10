@@ -6,7 +6,7 @@ import { ensurePermission, previewReminder } from '@/lib/notifications';
 import { describeWhen, type Reminder } from '@/lib/reminder-model';
 import { useReminders, type ReminderDraft } from '@/store/reminders';
 import { useSettings } from '@/store/settings';
-import { Accents } from '@/theme/palette';
+import { resolveAccent } from '@/theme/palette';
 
 function defaultDate(): Date {
   const d = new Date(Date.now() + 60 * 60000);
@@ -33,8 +33,8 @@ function blankDraft(color: string, tone: ReminderDraft['tone']): ReminderDraft {
 export function useReminderDraft(id: string, initialQuery?: string) {
   const existing = useReminders((s) => s.items.find((r) => r.id === id));
   const save = useReminders((s) => s.save);
-  const { accent, tone, name } = useSettings();
-  const [draft, setDraft] = useState<ReminderDraft>(() => existing ?? blankDraft(Accents[accent].main, tone));
+  const { accent, theme, tone, name } = useSettings();
+  const [draft, setDraft] = useState<ReminderDraft>(() => existing ?? blankDraft(resolveAccent(accent, theme).main, tone));
   const [busy, setBusy] = useState<'parse' | 'polish' | 'save' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const ranQuery = useRef(false);

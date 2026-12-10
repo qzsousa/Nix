@@ -12,8 +12,8 @@ import { GridBackground } from '@/components/board/GridBackground';
 import { useBoardActions } from '@/components/board/use-board-actions';
 import { useBoardCamera } from '@/components/board/use-board-camera';
 import { IconButton } from '@/components/Controls';
+import { Backdrop } from '@/components/Screen';
 import { NixText } from '@/components/NixText';
-import { Starfield } from '@/components/Starfield';
 import { useBoards } from '@/store/boards';
 import { Fonts } from '@/theme/palette';
 import { useNixTheme } from '@/theme/use-nix-theme';
@@ -100,8 +100,8 @@ export default function BoardScreen() {
     <View style={[styles.root, { backgroundColor: t.bgDeep }]}>
       <GestureDetector gesture={gesture}>
         <View style={StyleSheet.absoluteFill}>
-          {t.stars ? <Starfield count={30} color={t.text} /> : null}
-          <GridBackground camX={camX} camY={camY} scale={scale} width={width} height={height} color={`${t.accent.main}40`} />
+          <Backdrop />
+          <GridBackground camX={camX} camY={camY} scale={scale} width={width} height={height} color={t.ornament} />
           <Animated.View style={[styles.world, world]}>
             {items.map((item) => (
               <BoardItemView
@@ -110,6 +110,7 @@ export default function BoardScreen() {
                 selected={item.id === actions.selectedId}
                 scale={scale}
                 accent={t.accent.main}
+                shadow={t.shadow}
                 onSelect={onItemSelect}
                 onMove={actions.move}
                 onDoubleTap={onItemDoubleTap}
@@ -121,7 +122,7 @@ export default function BoardScreen() {
 
       <Animated.View entering={FadeIn.delay(150)} style={[styles.header, { top: insets.top + 8 }]} pointerEvents="box-none">
         <IconButton icon="chevron-back" label="Voltar" onPress={() => router.back()} />
-        <View style={[styles.titlePill, { borderColor: t.border }]}>
+        <View style={[styles.titlePill, { borderColor: t.border, backgroundColor: t.surfaceSolid }]}>
           <NixText style={{ fontSize: 18 }}>{board.emoji}</NixText>
           <TextInput
             value={board.title}
@@ -138,7 +139,7 @@ export default function BoardScreen() {
       {board.items.length === 0 ? (
         <Animated.View entering={FadeIn.delay(300)} style={styles.hint} pointerEvents="none">
           <NixText style={{ fontFamily: Fonts.displayItalic, fontSize: 22, color: t.textSoft, textAlign: 'center' }}>
-            Um espaço infinito para sonhar.
+            Uma tela sem margens para seus sonhos.
           </NixText>
           <NixText variant="caption" style={{ textAlign: 'center', marginTop: 8 }}>
             Toque em + ou dê dois toques no vazio. Arraste para navegar, pinça para zoom.
@@ -176,9 +177,8 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 14,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 12,
     borderWidth: 1,
-    backgroundColor: 'rgba(16,14,36,0.9)',
   },
   title: { flex: 1, fontFamily: Fonts.display, fontSize: 17 },
   hint: { position: 'absolute', left: 40, right: 40, top: '42%' },

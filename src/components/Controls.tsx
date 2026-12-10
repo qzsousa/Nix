@@ -19,7 +19,7 @@ import { PressableScale } from './PressableScale';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-/** Botão flutuante com gradiente do acento e um halo que respira. */
+/** Botão flutuante com gradiente do acento e um halo que respira devagar. */
 export function Fab({ onPress, icon = 'add', bottom = 110 }: { onPress: () => void; icon?: IconName; bottom?: number }) {
   const t = useNixTheme();
   const pulse = useSharedValue(0);
@@ -31,8 +31,8 @@ export function Fab({ onPress, icon = 'add', bottom = 110 }: { onPress: () => vo
     <View style={[styles.fabWrap, { bottom }]} pointerEvents="box-none">
       <Animated.View style={[styles.halo, { backgroundColor: t.accent.glow }, halo]} />
       <PressableScale onPress={onPress} scaleTo={0.9} accessibilityRole="button" accessibilityLabel="Criar">
-        <LinearGradient colors={t.accent.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fab}>
-          <Ionicons name={icon} size={30} color="#07070F" />
+        <LinearGradient colors={t.accent.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.fab, { borderColor: t.ornament }]}>
+          <Ionicons name={icon} size={30} color={t.accent.on} />
         </LinearGradient>
       </PressableScale>
     </View>
@@ -98,8 +98,8 @@ export function PrimaryButton({ label, onPress, icon, disabled }: { label: strin
   return (
     <PressableScale onPress={disabled ? undefined : onPress} style={{ opacity: disabled ? 0.5 : 1 }} accessibilityRole="button">
       <LinearGradient colors={t.accent.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.primary}>
-        {icon ? <Ionicons name={icon} size={18} color="#07070F" /> : null}
-        <NixText style={{ color: '#07070F', fontFamily: Fonts.bodyBold, fontSize: 15 }}>{label}</NixText>
+        {icon ? <Ionicons name={icon} size={18} color={t.accent.on} /> : null}
+        <NixText style={{ color: t.accent.on, fontFamily: Fonts.bodyBold, fontSize: 15, letterSpacing: 0.4 }}>{label}</NixText>
       </LinearGradient>
     </PressableScale>
   );
@@ -107,13 +107,13 @@ export function PrimaryButton({ label, onPress, icon, disabled }: { label: strin
 
 const styles = StyleSheet.create({
   fabWrap: { position: 'absolute', right: 22, alignItems: 'center', justifyContent: 'center' },
-  halo: { position: 'absolute', width: 68, height: 68, borderRadius: 34 },
-  fab: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1 },
+  halo: { position: 'absolute', width: 68, height: 68, borderRadius: 18 },
+  fab: { width: 64, height: 64, borderRadius: 18, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.sm, borderWidth: 1 },
   dots: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   dotHit: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute', width: 36, height: 36, borderRadius: 18, borderWidth: 2 },
   dot: { width: 24, height: 24, borderRadius: 12, shadowOpacity: 0.8, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
-  iconBtn: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  iconBtn: { width: 42, height: 42, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   primary: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: 15, borderRadius: Radius.md },
 });

@@ -20,13 +20,14 @@ type Props = {
   selected: boolean;
   scale: SharedValue<number>;
   accent: string;
+  shadow: string;
   onSelect: (id: string) => void;
   onMove: (id: string, x: number, y: number) => void;
   onDoubleTap: (id: string) => void;
 };
 
 /** Item arrastável do board. Usa coordenadas absolutas divididas pela escala da câmera. */
-export function BoardItemView({ item, selected, scale, accent, onSelect, onMove, onDoubleTap }: Props) {
+export function BoardItemView({ item, selected, scale, accent, shadow, onSelect, onMove, onDoubleTap }: Props) {
   const x = useSharedValue(item.x);
   const y = useSharedValue(item.y);
   const lift = useSharedValue(0);
@@ -81,7 +82,7 @@ export function BoardItemView({ item, selected, scale, accent, onSelect, onMove,
       <Animated.View
         style={[
           styles.item,
-          { width: item.w, height: item.h, zIndex: item.z, shadowColor: selected ? accent : '#000' },
+          { width: item.w, height: item.h, zIndex: item.z, shadowColor: selected ? accent : shadow },
           style,
         ]}>
         <ItemContent item={item} />

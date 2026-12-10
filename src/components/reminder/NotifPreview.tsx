@@ -4,7 +4,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { NixText } from '@/components/NixText';
 import { PressableScale } from '@/components/PressableScale';
-import { Fonts, Radius } from '@/theme/palette';
+import { Fonts, Radius, readableOn } from '@/theme/palette';
 import { useNixTheme } from '@/theme/use-nix-theme';
 
 type Props = {
@@ -23,10 +23,10 @@ type Props = {
 export function NotifPreview({ emoji, color, title, body, onTitle, onBody, onPolish, onTest, polishing }: Props) {
   const t = useNixTheme();
   return (
-    <View style={[styles.card, { borderColor: `${color}66`, shadowColor: color }]}>
+    <View style={[styles.card, { borderColor: `${color}66`, shadowColor: t.shadow, backgroundColor: t.surfaceSolid }]}>
       <View style={styles.head}>
         <View style={[styles.appIcon, { backgroundColor: color }]}>
-          <NixText style={{ color: '#07070F', fontSize: 11, fontFamily: Fonts.bodyBold }}>✦</NixText>
+          <NixText style={{ color: readableOn(color, t.ink, t.text), fontSize: 11, fontFamily: Fonts.bodyBold }}>❦</NixText>
         </View>
         <NixText variant="caption" style={{ flex: 1 }}>
           NIX · agora
@@ -72,7 +72,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     borderWidth: 1,
     padding: 14,
-    backgroundColor: 'rgba(20,18,44,0.85)',
     shadowOpacity: 0.5,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 6 },

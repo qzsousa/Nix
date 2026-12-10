@@ -14,13 +14,13 @@ import { PressableScale } from './PressableScale';
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 const TABS: Record<string, { label: string; icon: IconName; active: IconName }> = {
-  index: { label: 'Hoje', icon: 'moon-outline', active: 'moon' },
+  index: { label: 'Hoje', icon: 'flame-outline', active: 'flame' },
   reminders: { label: 'Lembretes', icon: 'notifications-outline', active: 'notifications' },
   notes: { label: 'Notas', icon: 'document-text-outline', active: 'document-text' },
-  boards: { label: 'Sonhos', icon: 'planet-outline', active: 'planet' },
+  boards: { label: 'Sonhos', icon: 'rose-outline', active: 'rose' },
 };
 
-/** Barra de abas flutuante de vidro, com indicador luminoso que desliza com mola. */
+/** Barra de abas flutuante, emoldurada por filete fino, com indicador que desliza com mola. */
 export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const t = useNixTheme();
   const [width, setWidth] = useState(0);
@@ -35,15 +35,15 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) }]}>
-      <View style={[styles.bar, { borderColor: t.border }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <View style={[styles.bar, { borderColor: t.ornament, shadowColor: t.shadow }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {Platform.OS === 'ios' ? (
           <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
         ) : (
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(14,13,30,0.94)' }]} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: t.surfaceSolid, opacity: 0.97 }]} />
         )}
         {width > 0 ? (
           <Animated.View style={[styles.indicator, { width: slot }, indicator]}>
-            <View style={[styles.pill, { backgroundColor: t.accent.soft, shadowColor: t.accent.main }]} />
+            <View style={[styles.pill, { backgroundColor: t.accent.soft, borderColor: t.accent.glow }]} />
           </Animated.View>
         ) : null}
         {state.routes.map((route, index) => {
@@ -79,11 +79,14 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     height: 68,
-    borderRadius: 34,
+    borderRadius: 18,
     overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth * 2,
+    shadowOpacity: 0.6,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 10 },
   },
   indicator: { position: 'absolute', top: 0, bottom: 0, padding: 7 },
-  pill: { flex: 1, borderRadius: 28, shadowOpacity: 0.6, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },
+  pill: { flex: 1, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth * 2 },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

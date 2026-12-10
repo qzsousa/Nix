@@ -40,7 +40,7 @@ export function AddMenu({ onAdd, bottom }: { onAdd: (kind: BoardItemKind) => voi
                   setOpen(false);
                   onAdd(k.kind);
                 }}
-                style={[styles.kind, { backgroundColor: 'rgba(20,18,44,0.95)', borderColor: t.border }]}>
+                style={[styles.kind, { backgroundColor: t.surfaceSolid, borderColor: t.border }]}>
                 <Ionicons name={k.icon} size={18} color={t.accent.main} />
                 <NixText style={{ fontFamily: Fonts.bodyBold, fontSize: 14, color: t.text }}>{k.label}</NixText>
               </PressableScale>
@@ -48,9 +48,9 @@ export function AddMenu({ onAdd, bottom }: { onAdd: (kind: BoardItemKind) => voi
           ))
         : null}
       <PressableScale onPress={() => setOpen((o) => !o)} scaleTo={0.9} accessibilityLabel="Adicionar ao quadro">
-        <LinearGradient colors={t.accent.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.addBtn}>
+        <LinearGradient colors={t.accent.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.addBtn, { borderColor: t.ornament }]}>
           <Animated.View style={plus}>
-            <Ionicons name="add" size={32} color="#07070F" />
+            <Ionicons name="add" size={32} color={t.accent.on} />
           </Animated.View>
         </LinearGradient>
       </PressableScale>
@@ -74,7 +74,7 @@ const ACTIONS: { action: ItemAction; icon: IconName; label: string }[] = [
 export function ItemToolbar({ onAction, bottom }: { onAction: (a: ItemAction) => void; bottom: number }) {
   const t = useNixTheme();
   return (
-    <Animated.View entering={FadeInDown.springify()} exiting={FadeOutDown.duration(150)} style={[styles.toolbar, { bottom, borderColor: t.border }]}>
+    <Animated.View entering={FadeInDown.springify()} exiting={FadeOutDown.duration(150)} style={[styles.toolbar, { bottom, borderColor: t.border, backgroundColor: t.surfaceSolid }]}>
       {ACTIONS.map((a) => (
         <PressableScale key={a.action} onPress={() => onAction(a.action)} style={styles.tool} accessibilityLabel={a.label}>
           <Ionicons name={a.icon} size={20} color={a.action === 'delete' ? t.danger : t.text} />
@@ -102,10 +102,10 @@ export function TextEditSheet({ value, onClose, onSave, title }: { value: string
   return (
     <View style={StyleSheet.absoluteFill}>
       <Animated.View entering={FadeIn.duration(180)} style={StyleSheet.absoluteFill}>
-        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Fechar" />
+        <Pressable style={[styles.backdrop, { backgroundColor: t.scrim }]} onPress={onClose} accessibilityLabel="Fechar" />
       </Animated.View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.sheetWrap} pointerEvents="box-none">
-        <Animated.View entering={ZoomIn.springify()} style={[styles.sheet, { borderColor: t.border }]}>
+        <Animated.View entering={ZoomIn.springify()} style={[styles.sheet, { borderColor: t.ornament, backgroundColor: t.surfaceSolid }]}>
           <NixText variant="label">{title}</NixText>
           <TextInput
             value={text}
@@ -116,7 +116,7 @@ export function TextEditSheet({ value, onClose, onSave, title }: { value: string
             style={[styles.sheetInput, { color: t.text, borderColor: t.border }]}
           />
           <PressableScale onPress={() => onSave(text)} style={[styles.save, { backgroundColor: t.accent.main }]}>
-            <NixText style={{ fontFamily: Fonts.bodyBold, color: '#07070F' }}>Pronto</NixText>
+            <NixText style={{ fontFamily: Fonts.bodyBold, color: t.accent.on }}>Pronto</NixText>
           </PressableScale>
         </Animated.View>
       </KeyboardAvoidingView>
@@ -126,8 +126,8 @@ export function TextEditSheet({ value, onClose, onSave, title }: { value: string
 
 const styles = StyleSheet.create({
   addWrap: { position: 'absolute', right: 20, alignItems: 'flex-end', gap: 10 },
-  addBtn: { width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center' },
-  kind: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 11, borderRadius: 999, borderWidth: 1 },
+  addBtn: { width: 62, height: 62, borderRadius: 18, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  kind: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 11, borderRadius: Radius.md, borderWidth: 1 },
   toolbar: {
     position: 'absolute',
     left: 12,
@@ -137,12 +137,11 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    backgroundColor: 'rgba(16,14,36,0.96)',
   },
   tool: { alignItems: 'center', gap: 3, paddingHorizontal: 4 },
-  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(4,4,10,0.6)' },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   sheetWrap: { flex: 1, justifyContent: 'center', padding: 20 },
-  sheet: { backgroundColor: '#100E24', borderRadius: Radius.lg, borderWidth: 1, padding: 18, gap: 12 },
-  sheetInput: { fontFamily: Fonts.body, fontSize: 17, minHeight: 90, borderWidth: 1, borderRadius: 14, padding: 12, textAlignVertical: 'top' },
-  save: { borderRadius: 14, paddingVertical: 13, alignItems: 'center' },
+  sheet: { borderRadius: Radius.lg, borderWidth: 1, padding: 18, gap: 12 },
+  sheetInput: { fontFamily: Fonts.body, fontSize: 17, minHeight: 90, borderWidth: 1, borderRadius: Radius.md, padding: 12, textAlignVertical: 'top' },
+  save: { borderRadius: Radius.md, paddingVertical: 13, alignItems: 'center' },
 });

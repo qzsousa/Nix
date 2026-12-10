@@ -160,6 +160,15 @@ export default function ReminderEditor() {
             />
           </Field>
 
+          {/* Repete o erro junto ao botão: quem toca em "Salvar" está no fim da tela e não vê o topo. */}
+          {error ? (
+            <Animated.View entering={FadeIn}>
+              <NixText variant="soft" style={{ color: t.danger, textAlign: 'center' }}>
+                {error}
+              </NixText>
+            </Animated.View>
+          ) : null}
+
           <PrimaryButton label={busy === 'save' ? 'Salvando…' : 'Salvar lembrete'} icon="checkmark" onPress={onSave} disabled={busy !== null} />
         </ScrollView>
       </KeyboardAvoidingView>

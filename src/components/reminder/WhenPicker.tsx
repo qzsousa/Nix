@@ -63,7 +63,7 @@ export function WhenPicker({ value, onChange }: { value: Date; onChange: (d: Dat
           onBlur={() => setTyping(null)}
           placeholder={fmtTime(value)}
           placeholderTextColor={t.textFaint}
-          keyboardType="numbers-and-punctuation"
+          keyboardType="number-pad"
           returnKeyType="done"
           maxLength={5}
           accessibilityLabel="Hora do lembrete, digite no formato 21:30"
@@ -72,7 +72,7 @@ export function WhenPicker({ value, onChange }: { value: Date; onChange: (d: Dat
         <Step icon="add" onPress={() => shift(15)} label="15 minutos depois" />
       </View>
       <NixText variant="soft" style={{ textAlign: 'center', color: t.textFaint }}>
-        Toque na hora para digitar (ex.: 21:37)
+        Toque na hora para digitar (ex.: 2137 = 21:37)
       </NixText>
 
       <View style={styles.quick}>

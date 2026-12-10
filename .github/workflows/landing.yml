@@ -1,0 +1,48 @@
+# Publica a landing (landing/) no GitHub Pages.
+# Roda a cada release publicada/editada, a cada mudança na landing e sob demanda,
+# gerando landing/releases.json com a lista de releases (lida pela página sem
+# depender do limite da API pública do GitHub).
+name: Landing
+
+on:
+  release:
+    types: [published, edited, deleted]
+  push:
+    branches: [main]
+    paths: ['landing/**', '.github/workflows/landing.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gerar releases.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=30" \
+            --jq '[.[] | select(.draft | not) | {tag_name, name, body, published_at, created_at, prerelease, draft, html_url,
+                   assets: [.assets[] | {name, size, browser_download_url, download_count}]}]' \
+            > landing/releases.json
+          echo "Releases: $(jq length landing/releases.json)"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: landing
+      - id: deployment
+        uses: actions/deploy-pages@v4

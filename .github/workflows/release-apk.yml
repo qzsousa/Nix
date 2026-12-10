@@ -1,0 +1,153 @@
+# Gera o APK assinado quando uma tag de versão é enviada (ex.: v1.2.0, v1.3.0-beta.1)
+# e publica uma release no GitHub com o APK anexado.
+#
+# Secrets necessários (crie com scripts/setup-release-signing.sh):
+#   ANDROID_KEYSTORE_BASE64   keystore de release em base64
+#   ANDROID_KEYSTORE_PASSWORD senha da keystore
+#   ANDROID_KEY_ALIAS         alias da chave
+#   ANDROID_KEY_PASSWORD      senha da chave
+# Variável opcional (Settings → Secrets and variables → Actions → Variables):
+#   EXPO_PUBLIC_API_ORIGIN    URL onde a rota /api da IA está hospedada
+name: Release APK
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag já existente para (re)gerar o APK, ex.: v1.2.0'
+        required: true
+
+permissions:
+  contents: write  # criar a release e anexar o APK
+  actions: write   # disparar o deploy da landing
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      EXPO_PUBLIC_API_ORIGIN: ${{ vars.EXPO_PUBLIC_API_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Validar tag e secrets
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if ! [[ "$TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag '$TAG' fora do formato vMAJOR.MINOR.PATCH[-pre]"; exit 1
+          fi
+          if [ -z "$KS" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::error::Secrets de assinatura ausentes. Rode scripts/setup-release-signing.sh"; exit 1
+          fi
+          MA=${BASH_REMATCH[1]} MI=${BASH_REMATCH[2]} PA=${BASH_REMATCH[3]} PRE=${BASH_REMATCH[4]}
+          VERSION="${TAG#v}"
+          # versionCode sempre cresce: 1.2.3 estável → 1020399; betas de 1.2.3 → 1020301..1020398
+          if [ "$MI" -gt 99 ] || [ "$PA" -gt 99 ]; then echo "::error::minor e patch devem ser < 100"; exit 1; fi
+          CODE=$(( MA * 1000000 + MI * 10000 + PA * 100 ))
+          if [ -n "$PRE" ]; then CODE=$(( CODE + (GITHUB_RUN_NUMBER % 98) + 1 )); else CODE=$(( CODE + 99 )); fi
+          {
+            echo "VERSION=$VERSION"
+            echo "VERSION_CODE=$CODE"
+            echo "PRERELEASE=$([ -n "$PRE" ] && echo true || echo false)"
+            echo "APK_NAME=nix-$TAG-universal.apk"
+          } >> "$GITHUB_ENV"
+          echo "Versão $VERSION (versionCode $CODE)"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gates (testes, lint, tipos)
+        run: |
+          npm test -- --ci
+          npm run lint
+          npm run typecheck
+
+      - name: Aplicar versão da tag no app.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const cfg = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            cfg.expo.version = process.env.VERSION.replace(/-.*/, "");
+            cfg.expo.android.versionCode = Number(process.env.VERSION_CODE);
+            fs.writeFileSync("app.json", JSON.stringify(cfg, null, 2) + "\n");
+          '
+
+      - name: Gerar projeto Android (prebuild)
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Compilar APK de release
+        working-directory: android
+        run: |
+          ./gradlew assembleRelease --no-daemon \
+            -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+
+      - name: Assinar com a keystore de release
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export KEY_PASS="${KEY_PASS:-$KS_PASS}"
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/apksigner" sign \
+            --ks "$RUNNER_TEMP/release.jks" \
+            --ks-pass env:KS_PASS \
+            --ks-key-alias "$KEY_ALIAS" \
+            --key-pass env:KEY_PASS \
+            --out "$APK_NAME" \
+            android/app/build/outputs/apk/release/app-release.apk
+          "$BT/apksigner" verify --print-certs "$APK_NAME" | head -3
+          rm -f "$RUNNER_TEMP/release.jks"
+          ls -lh "$APK_NAME"
+
+      - name: Publicar release
+        run: |
+          PRE_FLAG=""; [ "$PRERELEASE" = true ] && PRE_FLAG="--prerelease"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_NAME" --clobber
+          else
+            # cria como rascunho, anexa o APK e só então publica:
+            # a landing nunca vê uma release sem APK
+            gh release create "$TAG" --draft --verify-tag --generate-notes \
+              --title "nix $TAG" $PRE_FLAG
+            gh release upload "$TAG" "$APK_NAME"
+            gh release edit "$TAG" --draft=false
+          fi
+
+      # Releases criadas com o GITHUB_TOKEN não disparam outros workflows,
+      # então o deploy da landing é chamado explicitamente.
+      - name: Atualizar a landing
+        run: gh workflow run landing.yml --ref "${{ github.event.repository.default_branch }}" || echo "::warning::landing.yml não disparada"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK_NAME }}
+          path: ${{ env.APK_NAME }}
+          retention-days: 14

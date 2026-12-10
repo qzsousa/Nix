@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>nix — feito para as suas noites</title>
+  <meta name="description" content="Lembretes com IA, notas com widget e um quadro dos sonhos infinito. Baixe o APK do nix para Android." />
+  <!-- Repositório de onde as releases são lidas. Pode ser sobrescrito com ?repo=dono/nome -->
+  <meta name="nix:repo" content="qzsousa/Nix" />
+  <meta name="theme-color" content="#07070F" />
+  <meta property="og:title" content="nix — feito para as suas noites" />
+  <meta property="og:description" content="Lembretes com IA, notas com widget e um quadro dos sonhos infinito." />
+  <meta property="og:image" content="assets/icon.png" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="glow" aria-hidden="true"></div>
+
+  <!-- Relógio da noite: avança de 21:30 até o amanhecer conforme a rolagem -->
+  <aside class="night-clock" aria-hidden="true">
+    <span class="night-clock__moon" id="clockMoon">🌙</span>
+    <span class="night-clock__time" id="clockTime">21:30</span>
+    <span class="night-clock__label">a noite passa</span>
+  </aside>
+
+  <header class="nav">
+    <a class="brand" href="#top"><span class="spark">✦</span> nix</a>
+    <div class="nav__right">
+      <div class="accents accents--mini" role="radiogroup" aria-label="Cor de acento"></div>
+      <a class="btn btn--small" href="#baixar" data-download>Baixar</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="label">Android · APK <span id="heroVersion"></span></p>
+        <h1 class="hero__title"><span id="greeting">Boa noite</span>,<br />você.</h1>
+        <p class="hero__sub">Lembretes que falam do seu jeito, notas que moram na tela inicial e um quadro dos sonhos sem bordas.</p>
+
+        <!-- Card de download no formato de notificação do app -->
+        <div class="notif glass" id="notif">
+          <div class="notif__head">
+            <img src="assets/icon.png" alt="" width="20" height="20" />
+            <span>nix · <span id="notifWhen">agora</span></span>
+          </div>
+          <p class="notif__title" id="notifTitle">✦ Procurando a versão mais recente…</p>
+          <p class="notif__body" id="notifBody">Consultando as releases no GitHub.</p>
+          <div class="notif__actions">
+            <a class="btn" id="primaryDownload" href="#baixar" data-download>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Baixar APK</span>
+            </a>
+            <a class="notif__link" href="#versoes">Ver novidades</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__phone">
+        <div class="phone phone--hero">
+          <img src="assets/screens/hoje.webp" alt="Tela Hoje do nix com próximos lembretes e notas recentes" width="540" height="1145" />
+        </div>
+        <div class="float-chip glass float-chip--a">🌙 Ler antes de dormir · 21:30</div>
+        <div class="float-chip glass float-chip--b">💡 Frase do dia</div>
+      </div>
+    </section>
+
+    <!-- DEMO DA IA -->
+    <section class="ai">
+      <p class="label">Lembretes com IA</p>
+      <h2 class="section-title">Diga do seu jeito.<br /><em>O nix entende.</em></h2>
+      <div class="ai__stage">
+        <div class="ai__input glass">
+          <span class="ai__spark">✦</span>
+          <span class="ai__typed" id="typed"></span><span class="caret"></span>
+          <span class="ai__send" aria-hidden="true">↑</span>
+        </div>
+        <div class="ai__arrow" aria-hidden="true">✨ montando com IA</div>
+        <div class="reminder glass" id="reminderCard">
+          <div class="reminder__emoji" id="rEmoji">🌙</div>
+          <div class="reminder__main">
+            <p class="reminder__title" id="rTitle">Ler antes de dormir</p>
+            <p class="reminder__meta" id="rMeta">Todo dia às 21:30</p>
+            <p class="reminder__msg" id="rMsg">“A lua já chegou. Um capítulo antes dos sonhos?”</p>
+          </div>
+          <div class="reminder__tags">
+            <span class="chip" id="rTone">🌙 Poético</span>
+            <span class="chip" id="rIntensity">Normal</span>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Demonstração ilustrativa. No app, o Claude monta título, emoji, horário, recorrência, intensidade e o texto da notificação no tom que você escolher.</p>
+    </section>
+
+    <!-- TRÊS PARTES -->
+    <section class="parts">
+      <article class="part">
+        <div class="part__phones">
+          <div class="phone"><img src="assets/screens/lembrete-editor.webp" alt="Editor de lembrete" loading="lazy" width="540" height="1145" /></div>
+          <div class="phone phone--back"><img src="assets/screens/lembrete-notificacao.webp" alt="Prévia da notificação" loading="lazy" width="540" height="1145" /></div>
+        </div>
+        <div class="part__copy">
+          <p class="label">01 · Lembretes</p>
+          <h3>Notificações que não parecem alarme.</h3>
+          <p>Cinco tons — carinhoso, motivador, direto, divertido, poético. Ações “Feito ✓” e “Mais 10 min” direto na notificação, com canais por intensidade no Android.</p>
+          <ul class="chips"><li class="chip">🫶 Carinhoso</li><li class="chip">🔥 Motivador</li><li class="chip">⚡ Direto</li><li class="chip">😄 Divertido</li><li class="chip is-on">🌙 Poético</li></ul>
+        </div>
+      </article>
+
+      <article class="part part--flip">
+        <div class="part__phones">
+          <div class="phone"><img src="assets/screens/notas.webp" alt="Grade de notas" loading="lazy" width="540" height="1145" /></div>
+          <div class="phone phone--back"><img src="assets/screens/widget.webp" alt="Widget da nota na tela inicial" loading="lazy" width="540" height="1145" /></div>
+        </div>
+        <div class="part__copy">
+          <p class="label">02 · Notas</p>
+          <h3>Pensamentos soltos, sempre à vista.</h3>
+          <p>Notas em grade com cores, emoji, fixar e busca. Salvamento automático. Escolha uma nota e ela vive no widget da sua tela inicial.</p>
+        </div>
+      </article>
+
+      <article class="part">
+        <div class="part__phones">
+          <div class="phone"><img src="assets/screens/quadro.webp" alt="Quadro dos sonhos com notas adesivas" loading="lazy" width="540" height="1145" /></div>
+          <div class="phone phone--back"><img src="assets/screens/quadro-menu.webp" alt="Menu do quadro" loading="lazy" width="540" height="1145" /></div>
+        </div>
+        <div class="part__copy">
+          <p class="label">03 · Quadro dos sonhos</p>
+          <h3>Um espaço infinito para sonhar.</h3>
+          <p>Canvas sem bordas com pinça para zoom. Notas adesivas, textos, metas marcáveis, fotos em polaroid e emojis — arraste, gire, recolora.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- COR DA SUA NOITE -->
+    <section class="accent-pick">
+      <p class="label">Cor da sua noite</p>
+      <h2 class="section-title">Escolha o brilho.<br /><em>A página muda junto.</em></h2>
+      <div class="accents accents--big" role="radiogroup" aria-label="Cor de acento"></div>
+      <div class="phone phone--small"><img src="assets/screens/ajustes.webp" alt="Tela de ajustes" loading="lazy" width="540" height="1145" /></div>
+    </section>
+
+    <!-- VERSÕES (constelação) -->
+    <section class="releases" id="versoes">
+      <p class="label">Mapa das versões</p>
+      <h2 class="section-title">Cada release,<br /><em>uma estrela.</em></h2>
+      <div class="constellation glass">
+        <svg id="constellation" role="img" aria-label="Constelação de versões do nix"></svg>
+        <p class="constellation__empty" id="constEmpty" hidden></p>
+      </div>
+      <article class="release glass" id="releaseCard" hidden>
+        <header class="release__head">
+          <div>
+            <p class="release__tag" id="relTag"></p>
+            <p class="caption" id="relMeta"></p>
+          </div>
+          <a class="btn btn--ghost" id="relDownload" href="#">Baixar esta</a>
+        </header>
+        <div class="release__body" id="relBody"></div>
+      </article>
+    </section>
+
+    <!-- BAIXAR -->
+    <section class="download" id="baixar">
+      <p class="label">Instalar</p>
+      <h2 class="section-title">Três passos<br /><em>até a primeira noite.</em></h2>
+
+      <div class="download__grid">
+        <ol class="steps">
+          <li class="glass">
+            <span class="steps__n">1</span>
+            <div><strong>Baixe o APK</strong><p>Direto da release mais recente no GitHub.</p></div>
+          </li>
+          <li class="glass">
+            <span class="steps__n">2</span>
+            <div><strong>Permita a instalação</strong><p>O Android vai pedir para liberar “instalar apps desconhecidos” para o navegador.</p></div>
+          </li>
+          <li class="glass">
+            <span class="steps__n">3</span>
+            <div><strong>Abra e diga seu nome</strong><p>Em Ajustes, escolha a cor da sua noite e o tom da IA.</p></div>
+          </li>
+        </ol>
+
+        <div class="dl-card glass">
+          <div class="qr" id="qr" aria-label="QR code para baixar no celular"></div>
+          <p class="caption qr__hint">No computador? Aponte a câmera do celular.</p>
+          <a class="btn btn--wide" id="mainDownload" href="#" data-download>Baixar APK</a>
+          <dl class="dl-meta">
+            <div><dt>Versão</dt><dd id="mVersion">—</dd></div>
+            <div><dt>Tamanho</dt><dd id="mSize">—</dd></div>
+            <div><dt>Publicada</dt><dd id="mDate">—</dd></div>
+            <div><dt>Downloads</dt><dd id="mCount">—</dd></div>
+          </dl>
+          <div class="other-assets" id="otherAssets" hidden></div>
+          <a class="caption repo-link" id="repoLink" href="#" target="_blank" rel="noopener">Ver todas as releases no GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><span class="spark">✦</span> nix — <em>feito para as suas noites</em></p>
+    <p class="caption">Android · código no <a id="footerRepo" href="#" target="_blank" rel="noopener">GitHub</a></p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

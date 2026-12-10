@@ -47,3 +47,4 @@ example
 
 # segredos locais (chave da IA)
 .env
+landing/releases.json

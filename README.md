@@ -31,6 +31,17 @@ npx expo run:android        # build de desenvolvimento (necessário para widget)
   + `npx eas-cli@latest deploy`), defina `ANTHROPIC_API_KEY` no servidor e
   `EXPO_PUBLIC_API_ORIGIN` no app.
 
+## Release do APK
+
+```bash
+bash scripts/setup-release-signing.sh   # uma vez: keystore + secrets no GitHub
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+A tag dispara `.github/workflows/release-apk.yml`: roda os gates, faz o prebuild,
+compila e assina o APK, publica a release (`-beta`, `-rc`… viram pré-release) e
+atualiza a landing (`landing/`, publicada no GitHub Pages por `landing.yml`).
+
 ## Gates
 
 | | |

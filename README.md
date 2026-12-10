@@ -1,56 +1,56 @@
-# Welcome to your Expo app 👋
+# ✦ nix
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App mobile noturno e etéreo (React Native + Expo SDK 58) com três partes:
 
-## Get started
+1. **Lembretes com IA** — descreva em linguagem natural ("beber água a cada 2h",
+   "dentista sexta às 15h") e o Claude monta o lembrete: título, emoji, horário,
+   recorrência, intensidade e o texto da notificação no tom que você escolher
+   (carinhoso, motivador, direto, divertido, poético). Notificações com ações
+   "Feito ✓" e "Mais 10 min", canais por intensidade no Android.
+2. **Notas com widget** — notas em grade, cores, emoji, fixar, busca e salvamento
+   automático. Escolha qual nota aparece no widget da tela inicial (Android e iOS).
+3. **Quadro dos sonhos infinito** — canvas sem bordas com pan, pinça para zoom e
+   grade de pontos; notas adesivas, textos, metas marcáveis, fotos (polaroid) e
+   emojis; arrastar, girar, redimensionar, recolorir, trazer para frente.
 
-1. Install dependencies
+Personalização em **Ajustes**: seu nome, cor de acento (Aurora, Ciano, Nebulosa,
+Âmbar, Menta), tom padrão da IA, estrelas animadas, vibração e títulos com serifa.
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Rodar
 
 ```bash
-npm run reset-project
+npm ci
+cp .env.example .env        # preencha ANTHROPIC_API_KEY
+npx expo run:android        # build de desenvolvimento (necessário para widget)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+- **Expo Go** funciona para quase tudo, menos o widget (o app detecta e ignora).
+- **iOS** a partir do Windows: `npx eas-cli@latest build --profile development --platform ios`.
+- **Widget**: segure a tela inicial → Widgets → nix · Nota.
+- **IA em produção**: publique a rota `/api/reminder` (ex.: `npx expo export -p web`
+  + `npx eas-cli@latest deploy`), defina `ANTHROPIC_API_KEY` no servidor e
+  `EXPO_PUBLIC_API_ORIGIN` no app.
 
-### Other setup steps
+## Gates
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| | |
+|---|---|
+| testes | `npm test` |
+| lint | `npm run lint` |
+| tipos | `npm run typecheck` |
+| build | `npx expo export --platform android` |
 
-## Learn more
+## Estrutura
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+src/app/            telas (Expo Router) e api/reminder+api.ts (servidor da IA)
+src/components/     identidade visual, board infinito, editor de lembrete
+src/store/          estado persistido (zustand + AsyncStorage)
+src/lib/            notificações, IA, widget, modelos puros testados
+src/widgets/        widget da nota (SwiftUI no iOS, Jetpack Compose no Android)
+src/theme/          paleta, fontes (Fraunces + Manrope) e tema
+scripts/make-icons.py  gera ícone e splash
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+A esteira multiagente (AI Squad) que opera este repositório está em
+`.specs/agent-workflow/`; veja `AGENTS.md`.

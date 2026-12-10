@@ -44,3 +44,6 @@ example
 
 # esteira multiagente (AI Squad) — estado operacional
 .agent-runtime/
+
+# segredos locais (chave da IA)
+.env

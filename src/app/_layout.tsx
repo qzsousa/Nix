@@ -1,18 +1,70 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { Fraunces_400Regular_Italic, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
+import { Manrope_400Regular, Manrope_500Medium, Manrope_700Bold } from '@expo-google-fonts/manrope';
+import { useFonts } from 'expo-font';
+import * as Notifications from 'expo-notifications';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { Actions, setupNotifications } from '@/lib/notifications';
+import { useReminders } from '@/store/reminders';
+import { Night } from '@/theme/palette';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+/** Responde às ações das notificações ("Feito", "Mais 10 min") e ao toque. */
+function useNotificationActions() {
+  useEffect(() => {
+    setupNotifications().catch(() => {});
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      const id = response.notification.request.content.data?.reminderId;
+      if (typeof id !== 'string') return;
+      const store = useReminders.getState();
+      const reminder = store.items.find((r) => r.id === id);
+      if (!reminder) return;
+      if (response.actionIdentifier === Actions.snooze) {
+        store.snooze(id);
+      } else if (response.actionIdentifier === Actions.done && reminder.repeat === 'none' && !reminder.done) {
+        store.toggleDone(id);
+      }
+    });
+    return () => sub.remove();
+  }, []);
+}
+
+export default function RootLayout() {
+  const [loaded] = useFonts({
+    Fraunces_600SemiBold,
+    Fraunces_400Regular_Italic,
+    Manrope_400Regular,
+    Manrope_500Medium,
+    Manrope_700Bold,
+  });
+  useNotificationActions();
+
+  useEffect(() => {
+    if (loaded) SplashScreen.hideAsync();
+  }, [loaded]);
+
+  if (!loaded) return null;
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: Night.bg }}>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: Night.bg },
+          animation: 'fade_from_bottom',
+        }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="reminder/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="note/[id]" />
+        <Stack.Screen name="board/[id]" options={{ animation: 'fade' }} />
+        <Stack.Screen name="settings" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+      </Stack>
+    </GestureHandlerRootView>
   );
 }

@@ -60,19 +60,35 @@ export async function ensurePermission(): Promise<boolean> {
   return asked.granted;
 }
 
-function toExpoTrigger(spec: TriggerSpec, channelId: string): Notifications.NotificationTriggerInput {
+/**
+ * Sem alarme exato o Android 12+ entrega a notificação com atraso (de minutos a
+ * mais de uma hora). Com USE_EXACT_ALARM declarado isto já vem concedido; senão
+ * abre a tela do sistema para a pessoa permitir.
+ */
+export async function ensureExactAlarms(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  const current = await Notifications.getExactAlarmPermissionsAsync();
+  if (current.granted) return true;
+  if (!current.canAskAgain) return false;
+  const asked = await Notifications.requestExactAlarmPermissionsAsync().catch(() => current);
+  return asked.granted;
+}
+
+function toExpoTrigger(spec: TriggerSpec, channelId: string, alarmClock: boolean): Notifications.NotificationTriggerInput {
   const T = Notifications.SchedulableTriggerInputTypes;
+  // 'alarmClock' nunca é adiado pela economia de bateria; usado para lembretes urgentes.
+  const delivery = alarmClock ? 'alarmClock' : 'bestEffort';
   switch (spec.type) {
     case 'daily':
-      return { type: T.DAILY, hour: spec.hour, minute: spec.minute, channelId };
+      return { type: T.DAILY, hour: spec.hour, minute: spec.minute, channelId, delivery };
     case 'weekly':
-      return { type: T.WEEKLY, weekday: spec.weekday, hour: spec.hour, minute: spec.minute, channelId };
+      return { type: T.WEEKLY, weekday: spec.weekday, hour: spec.hour, minute: spec.minute, channelId, delivery };
     case 'monthly':
-      return { type: T.MONTHLY, day: spec.day, hour: spec.hour, minute: spec.minute, channelId };
+      return { type: T.MONTHLY, day: spec.day, hour: spec.hour, minute: spec.minute, channelId, delivery };
     case 'timeInterval':
       return { type: T.TIME_INTERVAL, seconds: spec.seconds, repeats: true, channelId };
     default:
-      return { type: T.DATE, date: spec.date, channelId };
+      return { type: T.DATE, date: spec.date, channelId, delivery };
   }
 }
 
@@ -97,7 +113,7 @@ export async function scheduleReminder(r: Reminder): Promise<string[]> {
   if (spec.type === 'date' && spec.date.getTime() <= Date.now()) return [];
   const id = await Notifications.scheduleNotificationAsync({
     content: contentFor(r),
-    trigger: toExpoTrigger(spec, ChannelFor[r.intensity]),
+    trigger: toExpoTrigger(spec, ChannelFor[r.intensity], r.intensity === 'urgente'),
   });
   return [id];
 }

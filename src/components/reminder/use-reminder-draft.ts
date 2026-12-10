@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AiError, parseReminder, polishReminder } from '@/lib/ai';
 import { fromLocalStamp } from '@/lib/local-time';
-import { ensurePermission, previewReminder } from '@/lib/notifications';
+import { ensureExactAlarms, ensurePermission, previewReminder } from '@/lib/notifications';
 import { describeWhen, type Reminder } from '@/lib/reminder-model';
 import { useReminders, type ReminderDraft } from '@/store/reminders';
 import { useSettings } from '@/store/settings';
@@ -105,11 +105,24 @@ export function useReminderDraft(id: string, initialQuery?: string) {
       setError('Dê um título ao lembrete.');
       return false;
     }
+    if (draft.repeat === 'none' && new Date(draft.date).getTime() <= Date.now()) {
+      setError('Esse horário já passou. Escolha um horário no futuro.');
+      return false;
+    }
     setBusy('save');
+    setError(null);
     const allowed = await ensurePermission().catch(() => false);
-    await save(draft, existing?.id);
+    if (allowed) await ensureExactAlarms().catch(() => false);
+    const saved = await save(draft, existing?.id);
     setBusy(null);
-    if (!allowed) setError('Salvo, mas as notificações estão bloqueadas no sistema.');
+    if (!allowed) {
+      setError('Salvo, mas as notificações estão bloqueadas no sistema.');
+      return false;
+    }
+    if (saved.notificationIds.length === 0) {
+      setError('Salvo, mas não consegui agendar a notificação. Tente de novo.');
+      return false;
+    }
     return true;
   }, [draft, existing, save]);
 

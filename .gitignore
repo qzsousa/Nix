@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# esteira multiagente (AI Squad) — estado operacional
+.agent-runtime/

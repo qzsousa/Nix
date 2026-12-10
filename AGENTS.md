@@ -1,3 +1,32 @@
+# nix
+
+App mobile em React Native + Expo (Expo Router, TypeScript).
+
+## Esteira multiagente (AI Squad)
+
+Este repositório é operado pela esteira em `.specs/agent-workflow/` (fonte
+única de verdade). Agentes — Claude Code, Codex ou outros — devem ler
+`.specs/agent-workflow/workflow.md`, o papel correspondente em
+`.specs/agent-workflow/roles/` e `.specs/agent-workflow/runtime.json` antes de
+operar o quadro (GitHub Issues), branches, worktrees ou PRs. Adaptadores não
+duplicam nem alteram aquelas regras.
+
+- Quadro: GitHub Issues de `qzsousa/nix`, guia `.specs/agent-workflow/guides/github-issues.md`.
+- Branch: `feature/NIX-<n>`; base `main`; worktrees em `../nix-worktrees/`.
+- Estado operacional: `.agent-runtime/` (ignorado pelo Git).
+- Merge, deploy (EAS build/submit/update) e produção ficam **fora** da esteira.
+
+## Comandos do projeto
+
+| Gate | Comando |
+|---|---|
+| instalar | `npm ci` |
+| testes | `npm test` / `npm test -- <arquivo>` |
+| lint | `npm run lint` |
+| typecheck | `npm run typecheck` |
+| build | `npx expo export --platform android` |
+| e2e (QA) | `maestro test .maestro/` |
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data

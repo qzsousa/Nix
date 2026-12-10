@@ -1,0 +1,7 @@
+# Fluxo de fumaça: o app abre. appId vem de app.json (android.package) quando definido;
+# com Expo Go use host.exp.exponent.
+appId: host.exp.exponent
+---
+- launchApp
+- assertVisible:
+    text: ".*"

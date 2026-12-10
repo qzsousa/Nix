@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "nix",
+    "slug": "nix",
+    "repoUrl": "https://github.com/qzsousa/nix",
+    "baseBranch": "main",
+    "branchPattern": "feature/NIX-<n>",
+    "languages": "TypeScript",
+    "frameworks": "React Native, Expo (Expo Router)",
+    "packageManager": "npm",
+    "commands": {
+      "install": "npm ci",
+      "build": "npx expo export --platform android",
+      "test": "npm test",
+      "testSingle": "npm test -- <arquivo>",
+      "lint": "npm run lint",
+      "typecheck": "npm run typecheck",
+      "e2e": "maestro test .maestro/",
+      "runLocal": "npx expo start --android",
+      "deploy": "n/a"
+    },
+    "ticketTool": {
+      "name": "github-issues",
+      "guide": "guides/github-issues.md",
+      "workspace": "qzsousa",
+      "project": "qzsousa/nix",
+      "keyPattern": "NIX-<n>"
+    },
+    "specTool": {
+      "name": "docs/specs/ (no repositório) e corpo da issue"
+    },
+    "codeHost": {
+      "name": "GitHub",
+      "cli": "gh"
+    },
+    "qaProductGuides": "guides/qa-nix.md"
+  },
+  "scripts": {
+    "agents": "n/a",
+    "authAdmin": "n/a"
+  },
+  "sandbox": {
+    "namePrefix": "nix-agents",
+    "defaultEngine": "claude",
+    "memory": "auto",
+    "cpus": 0,
+    "worktreesRoot": "/home/agent/worktrees",
+    "networkAllowHosts": [
+      "registry.npmjs.org:443",
+      "api.expo.dev:443",
+      "github.com:443",
+      "api.github.com:443"
+    ],
+    "localHostPorts": [],
+    "networkAllowHostsByEngine": {
+      "claude": [
+        "api.anthropic.com:443",
+        "a-api.anthropic.com:443"
+      ]
+    },
+    "productionHosts": [],
+    "worktreesRootNote": "Modo Docker não é usado neste projeto (modo local). Worktrees ficam em ../nix-worktrees."
+  },
+  "capacity": {
+    "maxAgentsIncludingCoordinator": 6,
+    "developerWip": 2,
+    "qaWip": 1,
+    "reviewerWip": 1
+  },
+  "authBroker": {
+    "serverName": "n/a",
+    "tools": {
+      "profiles": "n/a",
+      "login": "n/a",
+      "dispose": "n/a"
+    },
+    "sessionTtlMinutes": 60
+  },
+  "qaRuntime": {
+    "uiAutomationTool": "Maestro",
+    "uiAutomationVersion": "fixar na primeira sessão de QA (maestro --version) e registrar aqui",
+    "target": "android-emulator"
+  },
+  "mcp": {
+    "requiredRemoteServers": []
+  },
+  "models": {
+    "claude": {
+      "coordinator": "opus",
+      "developer": "opus",
+      "qa": "opus",
+      "reviewer": "opus"
+    },
+    "codex": {
+      "coordinator": "n/a",
+      "developer": "n/a",
+      "qa": "n/a",
+      "reviewer": "n/a"
+    }
+  }
+}

@@ -8,22 +8,22 @@ const NoteWidget = (props: NoteWidgetProps, environment: WidgetEnvironment) => {
   'widget';
   const small = environment.widgetFamily === 'systemSmall';
   return (
-    <VStack alignment="leading" spacing={6} modifiers={[containerBackground('#0B0A1A', 'widget')]}>
+    <VStack alignment="leading" spacing={6} modifiers={[containerBackground('#0B0A0B', 'widget')]}>
       <HStack>
         <Text modifiers={[font({ size: 13, weight: 'bold' }), foregroundStyle(props.color)]}>
           {props.emoji + '  nix'}
         </Text>
         <Spacer />
         {small ? null : (
-          <Text modifiers={[font({ size: 12 }), foregroundStyle('#8E8AB0')]}>
+          <Text modifiers={[font({ size: 12 }), foregroundStyle('#8C8273')]}>
             {props.count === 1 ? '1 nota' : props.count + ' notas'}
           </Text>
         )}
       </HStack>
-      <Text modifiers={[font({ size: 17, weight: 'semibold', design: 'serif' }), foregroundStyle('#F2F0FF'), lineLimit(1)]}>
+      <Text modifiers={[font({ size: 17, weight: 'semibold', design: 'serif' }), foregroundStyle('#E6DDCD'), lineLimit(1)]}>
         {props.title}
       </Text>
-      <Text modifiers={[font({ size: 13 }), foregroundStyle('#C9C5E6'), lineLimit(small ? 3 : 6)]}>
+      <Text modifiers={[font({ size: 13 }), foregroundStyle('#B9AF9F'), lineLimit(small ? 3 : 6)]}>
         {props.body}
       </Text>
       <Spacer />
@@ -34,7 +34,7 @@ const NoteWidget = (props: NoteWidgetProps, environment: WidgetEnvironment) => {
 export default createWidget('NoteWidget', NoteWidget, {
   title: 'nix',
   body: 'Crie uma nota e ela aparece aqui.',
-  color: '#9B8CFF',
-  emoji: '✦',
+  color: '#B3203A',
+  emoji: '❦',
   count: 0,
 });

@@ -1,14 +1,20 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
+import * as z from 'zod';
 
 import { AiRequestSchema, ParsedReminderSchema, PolishedSchema, type AiRequest } from '@/lib/ai-schema';
 
 /**
- * Rota de servidor da IA dos lembretes. A chave ANTHROPIC_API_KEY só existe
- * aqui (arquivos +api não entram no bundle do app).
+ * Rota de servidor da IA dos lembretes, usando o Beam da Reflection pela API
+ * compatível com OpenAI. A chave REFLECTION_API_KEY só existe aqui (arquivos
+ * +api não entram no bundle do app).
  */
 
-const MODEL = 'claude-opus-5-5';
+const BASE_URL = 'https://api.reflection.ai/openai/v1';
+const MODEL = 'Beam-1.0-501B-A23B';
+
+function jsonSchema(schema: z.ZodType): Record<string, unknown> {
+  const { $schema: _ignored, ...rest } = z.toJSONSchema(schema) as Record<string, unknown>;
+  return rest;
+}
 
 const TONES: Record<string, string> = {
   carinhoso: 'acolhedor e gentil, como um amigo próximo que cuida',
@@ -52,8 +58,9 @@ function userPrompt(req: AiRequest): string {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return Response.json({ error: 'IA não configurada no servidor (ANTHROPIC_API_KEY).' }, { status: 503 });
+  const apiKey = process.env.REFLECTION_API_KEY;
+  if (!apiKey) {
+    return Response.json({ error: 'IA não configurada no servidor (REFLECTION_API_KEY).' }, { status: 503 });
   }
 
   const parsedBody = AiRequestSchema.safeParse(await request.json().catch(() => null));
@@ -63,32 +70,58 @@ export async function POST(request: Request): Promise<Response> {
   const req = parsedBody.data;
   const schema = req.mode === 'parse' ? ParsedReminderSchema : PolishedSchema;
 
-  const client = new Anthropic();
+  let res: Response;
   try {
-    const message = await client.beta.messages.parse({
-      model: MODEL,
-      max_tokens: 2000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      system: systemPrompt(),
-      messages: [{ role: 'user', content: userPrompt(req) }],
-      output_config: { effort: 'low', format: betaZodOutputFormat(schema) },
+    res = await fetch(`${BASE_URL}/chat/completions`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: MODEL,
+        // O Beam sempre raciocina; o raciocínio conta no orçamento de saída.
+        reasoning_effort: 'low',
+        max_completion_tokens: 8000,
+        messages: [
+          { role: 'system', content: systemPrompt() },
+          { role: 'user', content: userPrompt(req) },
+        ],
+        response_format: {
+          type: 'json_schema',
+          json_schema: { name: req.mode === 'parse' ? 'reminder' : 'polished', strict: true, schema: jsonSchema(schema) },
+        },
+      }),
     });
-
-    if (message.stop_reason === 'refusal' || !message.parsed_output) {
-      return Response.json({ error: 'A IA não conseguiu entender esse lembrete.' }, { status: 422 });
-    }
-    return Response.json({ result: message.parsed_output });
-  } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) {
-      return Response.json({ error: 'Muitos pedidos agora. Tente em instantes.' }, { status: 429 });
-    }
-    if (error instanceof Anthropic.AuthenticationError) {
-      return Response.json({ error: 'Chave da IA inválida no servidor.' }, { status: 503 });
-    }
-    if (error instanceof Anthropic.APIError) {
-      return Response.json({ error: 'A IA está indisponível no momento.' }, { status: 502 });
-    }
+  } catch {
     return Response.json({ error: 'Falha ao falar com a IA.' }, { status: 500 });
   }
+
+  if (res.status === 429) {
+    return Response.json({ error: 'Muitos pedidos agora. Tente em instantes.' }, { status: 429 });
+  }
+  if (res.status === 401 || res.status === 403) {
+    return Response.json({ error: 'Chave da IA inválida no servidor.' }, { status: 503 });
+  }
+  if (!res.ok) {
+    return Response.json({ error: 'A IA está indisponível no momento.' }, { status: 502 });
+  }
+
+  const data = (await res.json().catch(() => null)) as {
+    choices?: { finish_reason?: string; message?: { content?: string | null; refusal?: string | null } }[];
+  } | null;
+  const choice = data?.choices?.[0];
+  const content = choice?.message?.content;
+  if (!choice || choice.message?.refusal || choice.finish_reason === 'length' || !content) {
+    return Response.json({ error: 'A IA não conseguiu entender esse lembrete.' }, { status: 422 });
+  }
+
+  let json: unknown;
+  try {
+    json = JSON.parse(content);
+  } catch {
+    json = null;
+  }
+  const output = schema.safeParse(json);
+  if (!output.success) {
+    return Response.json({ error: 'A IA não conseguiu entender esse lembrete.' }, { status: 422 });
+  }
+  return Response.json({ result: output.data });
 }

@@ -10,7 +10,7 @@ import { NixText } from '@/components/NixText';
 import { PressableScale } from '@/components/PressableScale';
 import { Screen } from '@/components/Screen';
 import { Tones, useSettings } from '@/store/settings';
-import { Accents, Fonts, type AccentKey } from '@/theme/palette';
+import { Accents, Fonts, Radius, resolveAccent, Themes, type AccentKey, type ThemeKey } from '@/theme/palette';
 import { useHaptic, useNixTheme } from '@/theme/use-nix-theme';
 
 export default function Settings() {
@@ -37,14 +37,49 @@ export default function Settings() {
           />
         </Section>
 
-        <Section label="Cor da sua noite" delay={60}>
+        <Section label="Tema" delay={40}>
+          <View style={styles.themes}>
+            {(Object.keys(Themes) as ThemeKey[]).map((key) => {
+              const th = Themes[key];
+              const selected = s.theme === key;
+              const preview = resolveAccent(s.accent, key);
+              return (
+                <PressableScale
+                  key={key}
+                  testID={`theme-${key}`}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`Tema ${th.name}`}
+                  onPress={() => {
+                    vibrate('medium');
+                    s.set({ theme: key });
+                  }}
+                  style={[styles.themeCard, { backgroundColor: th.bg, borderColor: selected ? preview.main : th.border }]}>
+                  <View style={[styles.themeStrip, { backgroundColor: th.surfaceSolid, borderColor: th.ornament }]}>
+                    <View style={[styles.themeDot, { backgroundColor: preview.main }]} />
+                    <View style={[styles.themeBar, { backgroundColor: th.textFaint }]} />
+                  </View>
+                  <NixText style={{ fontFamily: Fonts.display, fontSize: 17, color: th.text, marginTop: 10 }}>{th.name}</NixText>
+                  <NixText style={{ fontFamily: Fonts.body, fontSize: 12, color: th.textSoft }}>{th.description}</NixText>
+                  {selected ? <Ionicons name="checkmark-circle" size={18} color={preview.main} style={styles.themeCheck} /> : null}
+                </PressableScale>
+              );
+            })}
+          </View>
+        </Section>
+
+        <Section label="Cor de destaque" delay={80}>
           <View style={styles.accents}>
             {(Object.keys(Accents) as AccentKey[]).map((key) => {
-              const a = Accents[key];
+              const a = resolveAccent(key, t.key);
               const selected = s.accent === key;
               return (
                 <PressableScale
                   key={key}
+                  testID={`accent-${key}`}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`Destaque ${a.name}`}
                   onPress={() => {
                     vibrate('medium');
                     s.set({ accent: key });
@@ -54,8 +89,8 @@ export default function Settings() {
                     colors={a.gradient}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
-                    style={[styles.swatch, selected && { borderColor: t.text, shadowColor: a.main, shadowOpacity: 0.9 }]}>
-                    {selected ? <Ionicons name="checkmark" size={22} color="#07070F" /> : null}
+                    style={[styles.swatch, { borderColor: selected ? t.text : t.border }]}>
+                    {selected ? <Ionicons name="checkmark" size={22} color={a.on} /> : null}
                   </LinearGradient>
                   <NixText variant="caption" style={{ color: selected ? t.text : t.textFaint }}>
                     {a.name}
@@ -76,7 +111,6 @@ export default function Settings() {
 
         <Section label="Atmosfera" delay={180}>
           <GlassCard style={{ gap: 4, paddingVertical: 6 }}>
-            <Toggle icon="sparkles-outline" label="Estrelas cintilando" value={s.stars} onChange={(stars) => s.set({ stars })} />
             <Toggle icon="pulse-outline" label="Vibração ao tocar" value={s.haptics} onChange={(haptics) => s.set({ haptics })} />
             <Toggle icon="text-outline" label="Títulos com serifa" value={s.serifTitles} onChange={(serifTitles) => s.set({ serifTitles })} />
           </GlassCard>
@@ -92,7 +126,7 @@ export default function Settings() {
         </Section>
 
         <NixText style={{ fontFamily: Fonts.displayItalic, textAlign: 'center', color: t.textFaint, marginTop: 10 }}>
-          ✦ nix — feito para as suas noites
+          ❦ nix — feito para as suas noites
         </NixText>
       </ScrollView>
     </Screen>
@@ -114,28 +148,30 @@ function Toggle({ icon, label, value, onChange }: { icon: React.ComponentProps<t
     <View style={styles.toggle}>
       <Ionicons name={icon} size={20} color={t.textSoft} />
       <NixText style={{ flex: 1 }}>{label}</NixText>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: t.accent.main, false: t.surfaceStrong }} thumbColor="#F2F0FF" />
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: t.accent.main, false: t.surfaceStrong }} thumbColor={t.text} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
-  name: { fontFamily: Fonts.display, fontSize: 22, borderWidth: 1, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12 },
+  name: { fontFamily: Fonts.display, fontSize: 22, borderWidth: 1, borderRadius: Radius.md, paddingHorizontal: 16, paddingVertical: 12 },
   accents: { flexDirection: 'row', justifyContent: 'space-between' },
   accentCell: { alignItems: 'center', gap: 6 },
   swatch: {
     width: 54,
     height: 54,
-    borderRadius: 27,
+    borderRadius: Radius.md,
     borderWidth: 2,
-    borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowRadius: 14,
-    shadowOpacity: 0,
-    shadowOffset: { width: 0, height: 0 },
   },
+  themes: { flexDirection: 'row', gap: 12 },
+  themeCard: { flex: 1, borderWidth: 1.5, borderRadius: Radius.lg, padding: 12 },
+  themeStrip: { height: 34, borderRadius: Radius.sm, borderWidth: StyleSheet.hairlineWidth * 2, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10 },
+  themeDot: { width: 12, height: 12, borderRadius: 3 },
+  themeBar: { flex: 1, height: 4, borderRadius: 2 },
+  themeCheck: { position: 'absolute', top: 8, right: 8 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
 });

@@ -1,21 +1,23 @@
 import * as Haptics from 'expo-haptics';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { useSettings } from '@/store/settings';
 
-import { Accents, Fonts, Night } from './palette';
+import { Fonts, resolveAccent, resolveTheme } from './palette';
 
-/** Tema atual: base noturna + acento e preferências escolhidos nos ajustes. */
+/** Tema atual: base do tema escolhido + acento e preferências dos ajustes. */
 export function useNixTheme() {
+  const themeKey = useSettings((s) => s.theme);
   const accentKey = useSettings((s) => s.accent);
   const serifTitles = useSettings((s) => s.serifTitles);
-  const stars = useSettings((s) => s.stars);
-  return {
-    ...Night,
-    accent: Accents[accentKey],
-    titleFont: serifTitles ? Fonts.display : Fonts.bodyBold,
-    stars,
-  };
+  return useMemo(() => {
+    const base = resolveTheme(themeKey);
+    return {
+      ...base,
+      accent: resolveAccent(accentKey, base.key),
+      titleFont: serifTitles ? Fonts.display : Fonts.bodyBold,
+    };
+  }, [themeKey, accentKey, serifTitles]);
 }
 
 export type NixTheme = ReturnType<typeof useNixTheme>;

@@ -2,6 +2,8 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { BrandColor, Themes } from '@/theme/palette';
+
 import { buildTrigger, ChannelFor, type Reminder, type TriggerSpec } from './reminder-model';
 
 export const ReminderCategory = 'nix-reminder';
@@ -28,19 +30,19 @@ export async function setupNotifications(): Promise<void> {
     await Notifications.setNotificationChannelAsync(ChannelFor.suave, {
       name: 'Lembretes suaves',
       importance: I.LOW,
-      lightColor: '#9B8CFF',
+      lightColor: BrandColor,
     });
     await Notifications.setNotificationChannelAsync(ChannelFor.normal, {
       name: 'Lembretes',
       importance: I.HIGH,
       vibrationPattern: [0, 180, 120, 180],
-      lightColor: '#9B8CFF',
+      lightColor: BrandColor,
     });
     await Notifications.setNotificationChannelAsync(ChannelFor.urgente, {
       name: 'Lembretes urgentes',
       importance: I.MAX,
       vibrationPattern: [0, 400, 200, 400, 200, 400],
-      lightColor: '#FF6B8B',
+      lightColor: Themes.sombrio.danger,
       bypassDnd: true,
     });
   }

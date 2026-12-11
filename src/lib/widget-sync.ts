@@ -1,6 +1,7 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Platform } from 'react-native';
 
+import { BrandColor } from '@/theme/palette';
 import type { NoteWidgetProps } from '@/widgets/note-widget-props';
 
 type NoteLike = { id: string; title: string; body: string; color: string; emoji: string };
@@ -31,7 +32,7 @@ function getWidget(): WidgetHandle | null {
 export function widgetPropsFor(notes: NoteLike[], widgetNoteId: string | null): NoteWidgetProps {
   const note = notes.find((n) => n.id === widgetNoteId) ?? notes[0];
   if (!note) {
-    return { title: 'nix', body: 'Crie uma nota e ela aparece aqui.', color: '#9B8CFF', emoji: '✦', count: 0 };
+    return { title: 'nix', body: 'Crie uma nota e ela aparece aqui.', color: BrandColor, emoji: '❦', count: 0 };
   }
   return {
     title: note.title.trim() || 'Sem título',

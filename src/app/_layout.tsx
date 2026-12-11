@@ -11,7 +11,7 @@ import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-rean
 
 import { Actions, setupNotifications } from '@/lib/notifications';
 import { useReminders } from '@/store/reminders';
-import { Night } from '@/theme/palette';
+import { useNixTheme } from '@/theme/use-nix-theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -47,6 +47,7 @@ export default function RootLayout() {
     Manrope_500Medium,
     Manrope_700Bold,
   });
+  const t = useNixTheme();
   useNotificationActions();
 
   useEffect(() => {
@@ -56,12 +57,12 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: Night.bg }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: Night.bg },
+          contentStyle: { backgroundColor: t.bg },
           animation: 'fade_from_bottom',
         }}>
         <Stack.Screen name="(tabs)" />

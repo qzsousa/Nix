@@ -51,7 +51,7 @@ export default function Today() {
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
         <Animated.View entering={FadeInDown.duration(600)} style={styles.top}>
           <View style={styles.brand}>
-            <NixText style={{ color: t.accent.main, fontSize: 18 }}>✦</NixText>
+            <NixText style={{ color: t.accent.main, fontSize: 18 }}>❦</NixText>
             <NixText style={{ fontFamily: Fonts.display, fontSize: 22, color: t.text }}>nix</NixText>
           </View>
           <IconButton icon="options-outline" label="Ajustes" onPress={() => router.push('/settings')} />
@@ -87,7 +87,7 @@ export default function Today() {
 
         <Section title="Próximos lembretes" delay={240} onMore={() => router.push('/reminders')}>
           {upcoming.length === 0 ? (
-            <NixText variant="soft">Nada no horizonte. Uma noite tranquila. 🌙</NixText>
+            <NixText variant="soft">Nada à espreita. Uma noite tranquila. 🕯️</NixText>
           ) : (
             upcoming.map((r) => (
               <ReminderRow

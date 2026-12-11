@@ -25,8 +25,12 @@ async function call<T>(body: object): Promise<T> {
   } catch {
     throw new AiError('Sem conexão com o servidor da IA.');
   }
+  // Um erro fora da rota (ex.: servidor de dev quebrado devolvendo HTML) não traz
+  // `error`; nesse caso usa o mesmo texto da rota para IA indisponível.
   const json = (await res.json().catch(() => ({}))) as { result?: T; error?: string };
-  if (!res.ok || !json.result) throw new AiError(json.error ?? 'A IA não respondeu.');
+  if (json.error) throw new AiError(json.error);
+  if (!res.ok) throw new AiError('A IA está indisponível no momento.');
+  if (!json.result) throw new AiError('A IA não respondeu.');
   return json.result;
 }
 

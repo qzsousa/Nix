@@ -13,14 +13,14 @@ App mobile noturno e etéreo (React Native + Expo SDK 58) com três partes:
    grade de pontos; notas adesivas, textos, metas marcáveis, fotos (polaroid) e
    emojis; arrastar, girar, redimensionar, recolorir, trazer para frente.
 
-Personalização em **Ajustes**: seu nome, cor de acento (Aurora, Ciano, Nebulosa,
-Âmbar, Menta), tom padrão da IA, estrelas animadas, vibração e títulos com serifa.
+Personalização em **Ajustes**: seu nome, tema (Sombrio ou Penumbra), cor de destaque
+(Carmesim, Vinho, Ouro velho, Ametista, Prata), tom padrão da IA, vibração e títulos com serifa.
 
 ## Rodar
 
 ```bash
 npm ci
-cp .env.example .env        # preencha ANTHROPIC_API_KEY
+cp .env.example .env        # preencha REFLECTION_API_KEY
 npx expo run:android        # build de desenvolvimento (necessário para widget)
 ```
 
@@ -28,8 +28,9 @@ npx expo run:android        # build de desenvolvimento (necessário para widget)
 - **iOS** a partir do Windows: `npx eas-cli@latest build --profile development --platform ios`.
 - **Widget**: segure a tela inicial → Widgets → nix · Nota.
 - **IA em produção**: publique a rota `/api/reminder` (ex.: `npx expo export -p web`
-  + `npx eas-cli@latest deploy`), defina `ANTHROPIC_API_KEY` no servidor e
-  `EXPO_PUBLIC_API_ORIGIN` no app.
+  + `npx eas-cli@latest deploy`), defina `REFLECTION_API_KEY` como variável de
+  ambiente no EAS Hosting (sem prefixo `EXPO_PUBLIC_`; o `.env` local não vai
+  para produção) e `EXPO_PUBLIC_API_ORIGIN` no app.
 
 ## Release do APK
 

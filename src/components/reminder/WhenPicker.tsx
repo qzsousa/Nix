@@ -1,13 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Chip } from '@/components/Controls';
 import { NixText } from '@/components/NixText';
 import { PressableScale } from '@/components/PressableScale';
+import { parseTypedTime } from '@/lib/local-time';
 import { Fonts } from '@/theme/palette';
 import { useNixTheme } from '@/theme/use-nix-theme';
 
-/** Escolha de dia (próximos 14 dias) e hora com passos, sem picker nativo. */
+const fmtTime = (d: Date) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+/** Escolha de dia (próximos 14 dias) e hora digitada, com passos ou atalhos. */
 export function WhenPicker({ value, onChange }: { value: Date; onChange: (d: Date) => void }) {
   const t = useNixTheme();
   const today = new Date();
@@ -30,6 +34,15 @@ export function WhenPicker({ value, onChange }: { value: Date; onChange: (d: Dat
     onChange(next);
   };
 
+  // Texto em edição; aplica a hora a cada digitação válida para não depender do blur
+  // (tocar em "Salvar" com o teclado aberto não tira o foco do campo).
+  const [typing, setTyping] = useState<string | null>(null);
+  const onType = (text: string) => {
+    setTyping(text);
+    const parsed = parseTypedTime(text);
+    if (parsed) setTime(parsed.h, parsed.m);
+  };
+
   const label = (d: Date, i: number) =>
     i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric' });
 
@@ -43,11 +56,24 @@ export function WhenPicker({ value, onChange }: { value: Date; onChange: (d: Dat
 
       <View style={styles.clock}>
         <Step icon="remove" onPress={() => shift(-15)} label="15 minutos antes" />
-        <NixText style={[styles.time, { color: t.text }]}>
-          {value.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-        </NixText>
+        <TextInput
+          value={typing ?? fmtTime(value)}
+          onFocus={() => setTyping('')}
+          onChangeText={onType}
+          onBlur={() => setTyping(null)}
+          placeholder={fmtTime(value)}
+          placeholderTextColor={t.textFaint}
+          keyboardType="number-pad"
+          returnKeyType="done"
+          maxLength={5}
+          accessibilityLabel="Hora do lembrete, digite no formato 21:30"
+          style={[styles.time, { color: t.text, borderBottomColor: typing !== null ? t.accent.main : 'transparent' }]}
+        />
         <Step icon="add" onPress={() => shift(15)} label="15 minutos depois" />
       </View>
+      <NixText variant="soft" style={{ textAlign: 'center', color: t.textFaint }}>
+        Toque na hora para digitar (ex.: 2137 = 21:37)
+      </NixText>
 
       <View style={styles.quick}>
         {[
@@ -74,7 +100,7 @@ function Step({ icon, onPress, label }: { icon: 'add' | 'remove'; onPress: () =>
 
 const styles = StyleSheet.create({
   clock: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 22 },
-  time: { fontFamily: Fonts.display, fontSize: 48, lineHeight: 64, letterSpacing: -1, minWidth: 140, textAlign: 'center', includeFontPadding: false },
+  time: { fontFamily: Fonts.display, fontSize: 48, lineHeight: 64, letterSpacing: -1, minWidth: 140, textAlign: 'center', includeFontPadding: false, borderBottomWidth: 2, paddingVertical: 0 },
   step: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
 });

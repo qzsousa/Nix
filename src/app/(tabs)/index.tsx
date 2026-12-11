@@ -15,8 +15,11 @@ import { useBoards } from '@/store/boards';
 import { useNotes } from '@/store/notes';
 import { useReminders } from '@/store/reminders';
 import { useSettings } from '@/store/settings';
+import { useHydrated } from '@/store/use-hydrated';
 import { Fonts } from '@/theme/palette';
 import { useNixTheme } from '@/theme/use-nix-theme';
+
+const HOME_STORES = [useReminders, useNotes, useBoards];
 
 function greeting(h: number): string {
   if (h < 5) return 'Boa madrugada';
@@ -33,6 +36,8 @@ export default function Today() {
   const notes = useNotes((s) => s.items);
   const boards = useBoards((s) => s.boards);
   const [ask, setAsk] = useState('');
+  // Só monta as seções com os dados já carregados: ver use-hydrated.
+  const hydrated = useHydrated(HOME_STORES);
 
   const now = new Date();
   const upcoming = reminders
@@ -85,55 +90,59 @@ export default function Today() {
           </GlassCard>
         </Animated.View>
 
-        <Section title="Próximos lembretes" delay={240} onMore={() => router.push('/reminders')}>
-          {upcoming.length === 0 ? (
-            <NixText variant="soft">Nada à espreita. Uma noite tranquila. 🕯️</NixText>
-          ) : (
-            upcoming.map((r) => (
-              <ReminderRow
-                key={r.id}
-                reminder={r}
-                onPress={() => router.push({ pathname: '/reminder/[id]', params: { id: r.id } })}
-                onToggle={() => toggleDone(r.id)}
-              />
-            ))
-          )}
-        </Section>
+        {hydrated ? (
+          <>
+            <Section title="Próximos lembretes" delay={240} onMore={() => router.push('/reminders')}>
+              {upcoming.length === 0 ? (
+                <NixText variant="soft">Nada à espreita. Uma noite tranquila. 🕯️</NixText>
+              ) : (
+                upcoming.map((r) => (
+                  <ReminderRow
+                    key={r.id}
+                    reminder={r}
+                    onPress={() => router.push({ pathname: '/reminder/[id]', params: { id: r.id } })}
+                    onToggle={() => toggleDone(r.id)}
+                  />
+                ))
+              )}
+            </Section>
 
-        <Section title="Notas recentes" delay={320} onMore={() => router.push('/notes')}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
-            {notes.slice(0, 6).map((n) => (
-              <PressableScale key={n.id} onPress={() => router.push({ pathname: '/note/[id]', params: { id: n.id } })}>
-                <GlassCard style={styles.miniNote} tint={n.color}>
-                  <NixText variant="heading" numberOfLines={2}>
-                    {n.emoji} {n.title || 'Sem título'}
-                  </NixText>
-                  <NixText variant="caption" numberOfLines={3} style={{ marginTop: 6 }}>
-                    {n.body}
-                  </NixText>
-                </GlassCard>
-              </PressableScale>
-            ))}
-            {notes.length === 0 ? <NixText variant="soft">Suas notas aparecem aqui.</NixText> : null}
-          </ScrollView>
-        </Section>
+            <Section title="Notas recentes" delay={320} onMore={() => router.push('/notes')}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
+                {notes.slice(0, 6).map((n) => (
+                  <PressableScale key={n.id} onPress={() => router.push({ pathname: '/note/[id]', params: { id: n.id } })}>
+                    <GlassCard style={styles.miniNote} tint={n.color}>
+                      <NixText variant="heading" numberOfLines={2}>
+                        {n.emoji} {n.title || 'Sem título'}
+                      </NixText>
+                      <NixText variant="caption" numberOfLines={3} style={{ marginTop: 6 }}>
+                        {n.body}
+                      </NixText>
+                    </GlassCard>
+                  </PressableScale>
+                ))}
+                {notes.length === 0 ? <NixText variant="soft">Suas notas aparecem aqui.</NixText> : null}
+              </ScrollView>
+            </Section>
 
-        <Section title="Quadros dos sonhos" delay={400} onMore={() => router.push('/boards')}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
-            {boards.slice(0, 6).map((b) => (
-              <PressableScale key={b.id} onPress={() => router.push({ pathname: '/board/[id]', params: { id: b.id } })}>
-                <GlassCard style={styles.miniBoard} tint={b.color} glow>
-                  <NixText style={{ fontSize: 30 }}>{b.emoji}</NixText>
-                  <NixText variant="heading" numberOfLines={1} style={{ marginTop: 10 }}>
-                    {b.title}
-                  </NixText>
-                  <NixText variant="caption">{b.items.length} itens</NixText>
-                </GlassCard>
-              </PressableScale>
-            ))}
-            {boards.length === 0 ? <NixText variant="soft">Crie um quadro infinito para seus sonhos.</NixText> : null}
-          </ScrollView>
-        </Section>
+            <Section title="Quadros dos sonhos" delay={400} onMore={() => router.push('/boards')}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
+                {boards.slice(0, 6).map((b) => (
+                  <PressableScale key={b.id} onPress={() => router.push({ pathname: '/board/[id]', params: { id: b.id } })}>
+                    <GlassCard style={styles.miniBoard} tint={b.color} glow>
+                      <NixText style={{ fontSize: 30 }}>{b.emoji}</NixText>
+                      <NixText variant="heading" numberOfLines={1} style={{ marginTop: 10 }}>
+                        {b.title}
+                      </NixText>
+                      <NixText variant="caption">{b.items.length} itens</NixText>
+                    </GlassCard>
+                  </PressableScale>
+                ))}
+                {boards.length === 0 ? <NixText variant="soft">Crie um quadro infinito para seus sonhos.</NixText> : null}
+              </ScrollView>
+            </Section>
+          </>
+        ) : null}
       </ScrollView>
     </Screen>
   );

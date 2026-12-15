@@ -19,7 +19,8 @@ type Frame = { y: number; height: number };
  *
  * Campo mais alto que a área visível (ex.: corpo de uma nota longa) não é
  * alinhado pela borda de baixo, o que jogaria o cursor para fora da tela: só
- * rola se o topo dele estiver fora da área, para trazê-lo de volta. Dentro do
+ * rola se o topo dele estiver acima da área ou abaixo da folga de baixo (inclui
+ * o topo visível mas dentro dessa folga), para levá-lo a `MARGIN` do topo. Dentro do
  * campo, manter o cursor visível fica com a rolagem do sistema (a confirmar no
  * teste manual com nota longa).
  */

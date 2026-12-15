@@ -3,7 +3,10 @@ import { Keyboard, TextInput, type NativeScrollEvent, type NativeSyntheticEvent,
 
 /** Folga entre o campo focado e a borda de cima do teclado. */
 const MARGIN = 24;
-/** Espera o KeyboardAvoidingView reaplicar o padding antes de medir. */
+/**
+ * Espera o layout assentar depois do `keyboardDidShow`: o KeyboardAvoidingView
+ * aplica o padding a partir do mesmo evento e o relayout é assíncrono.
+ */
 const SETTLE_MS = 150;
 
 type Frame = { y: number; height: number };
@@ -11,8 +14,13 @@ type Frame = { y: number; height: number };
 /**
  * Quanto rolar (positivo = para baixo) para o campo caber na área visível do
  * ScrollView com `MARGIN` de folga; 0 se já está visível. Coordenadas de janela.
+ *
+ * Campo mais alto que a área visível (ex.: corpo de uma nota longa) não é
+ * mexido: alinhar a borda dele jogaria o cursor para fora da tela, e o sistema
+ * já mantém o cursor visível dentro do campo.
  */
 export function revealDelta(viewport: Frame, input: Frame): number {
+  if (input.height + 2 * MARGIN > viewport.height) return 0;
   const below = input.y + input.height + MARGIN - (viewport.y + viewport.height);
   if (below > 0) return below;
   const above = viewport.y + MARGIN - input.y;
@@ -26,6 +34,9 @@ export function revealDelta(viewport: Frame, input: Frame): number {
  * O KeyboardAvoidingView só encolhe a área útil; o ScrollView não rola sozinho
  * até um campo que ficou embaixo do teclado (ex.: a prévia da notificação, no
  * fim do editor de lembrete). Espalhe `scrollProps` no ScrollView.
+ *
+ * Pressupõe que os campos da tela estão dentro desse ScrollView, e só age na
+ * abertura do teclado (trocar de campo com o teclado aberto fica com o sistema).
  */
 export function useKeyboardScroll() {
   const ref = useRef<ScrollViewInstance>(null);

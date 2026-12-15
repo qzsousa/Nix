@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { ColorDots, IconButton } from '@/components/Controls';
 import { NixText } from '@/components/NixText';
 import { Screen } from '@/components/Screen';
+import { useKeyboardScroll } from '@/components/use-keyboard-scroll';
 import { useNotes } from '@/store/notes';
 import { Fonts, ItemColors } from '@/theme/palette';
 import { useHaptic, useNixTheme } from '@/theme/use-nix-theme';
@@ -15,6 +16,7 @@ const EMOJIS = ['✦', '🌙', '💭', '📌', '💡', '🎯', '🌱', '❤️',
 export default function NoteEditor() {
   const t = useNixTheme();
   const vibrate = useHaptic();
+  const keyboardScroll = useKeyboardScroll();
   const { id } = useLocalSearchParams<{ id: string }>();
   const note = useNotes((s) => s.items.find((n) => n.id === id));
   const widgetNoteId = useNotes((s) => s.widgetNoteId);
@@ -60,7 +62,7 @@ export default function NoteEditor() {
 
   return (
     <Screen>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <Animated.View entering={FadeIn} style={styles.top}>
           <IconButton icon="chevron-back" label="Voltar" onPress={() => router.back()} />
           <View style={styles.actions}>
@@ -86,7 +88,7 @@ export default function NoteEditor() {
           </View>
         </Animated.View>
 
-        <ScrollView contentContainerStyle={{ paddingBottom: 80, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ScrollView {...keyboardScroll} contentContainerStyle={{ paddingBottom: 80, gap: 16 }} keyboardShouldPersistTaps="handled">
           <Animated.View entering={FadeInDown.delay(60)}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
               {EMOJIS.map((e) => (

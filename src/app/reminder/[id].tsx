@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { Chip, ColorDots, IconButton, PrimaryButton } from '@/components/Controls';
@@ -12,6 +12,7 @@ import { NotifPreview } from '@/components/reminder/NotifPreview';
 import { useReminderDraft } from '@/components/reminder/use-reminder-draft';
 import { WhenPicker } from '@/components/reminder/WhenPicker';
 import { Screen } from '@/components/Screen';
+import { useKeyboardScroll } from '@/components/use-keyboard-scroll';
 import { IntensityLabels, RepeatLabels, type Intensity, type RepeatKind } from '@/lib/reminder-model';
 import { useReminders } from '@/store/reminders';
 import { Tones } from '@/store/settings';
@@ -23,6 +24,7 @@ const INTERVALS = [15, 30, 60, 120, 180, 240];
 export default function ReminderEditor() {
   const t = useNixTheme();
   const vibrate = useHaptic();
+  const keyboardScroll = useKeyboardScroll();
   const { id, q } = useLocalSearchParams<{ id: string; q?: string }>();
   const { draft, patch, busy, error, isNew, runParse, polish, testNotification, commit } = useReminderDraft(id, q);
   const remove = useReminders((s) => s.remove);
@@ -50,14 +52,14 @@ export default function ReminderEditor() {
 
   return (
     <Screen>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <View style={styles.top}>
           <IconButton icon="close" label="Fechar" onPress={() => router.back()} />
           <NixText variant="heading">{isNew ? 'Novo lembrete' : 'Editar lembrete'}</NixText>
           {isNew ? <View style={{ width: 42 }} /> : <IconButton icon="trash-outline" label="Apagar" color={t.danger} onPress={onDelete} />}
         </View>
 
-        <ScrollView contentContainerStyle={{ paddingBottom: 60, gap: 22 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView {...keyboardScroll} contentContainerStyle={{ paddingBottom: 60, gap: 22 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <Animated.View entering={FadeInDown.duration(500)}>
             <GlassCard tint={t.accent.main} glow style={{ gap: 10 }}>
               <View style={styles.row}>

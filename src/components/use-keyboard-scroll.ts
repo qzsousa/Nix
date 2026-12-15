@@ -4,8 +4,9 @@ import { Keyboard, TextInput, type KeyboardEvent, type NativeScrollEvent, type N
 /** Folga entre o campo focado e a borda de cima do teclado. */
 const MARGIN = 24;
 /**
- * Espera o layout assentar depois do `keyboardDidShow`: o KeyboardAvoidingView
- * aplica o padding a partir do mesmo evento e o relayout é assíncrono.
+ * Espera o layout assentar antes de medir: no Android o KeyboardAvoidingView
+ * aplica o padding a partir do mesmo `keyboardDidShow`; no iOS, desde o
+ * `keyboardWillShow`. Em ambos o relayout é assíncrono.
  */
 const SETTLE_MS = 150;
 
@@ -13,17 +14,25 @@ type Frame = { y: number; height: number };
 
 /**
  * Quanto rolar (positivo = para baixo) para o campo caber na área visível do
- * ScrollView com `MARGIN` de folga; 0 se já está visível. Coordenadas de janela.
+ * ScrollView com `MARGIN` de folga embaixo; 0 se já está visível. Coordenadas
+ * de janela.
  *
  * Campo mais alto que a área visível (ex.: corpo de uma nota longa) não é
- * mexido: alinhar a borda dele jogaria o cursor para fora da tela, e o sistema
- * já mantém o cursor visível dentro do campo.
+ * alinhado pela borda de baixo, o que jogaria o cursor para fora da tela: só
+ * rola se o topo dele estiver fora da área, para trazê-lo de volta. Dentro do
+ * campo, manter o cursor visível fica com a rolagem do sistema (a confirmar no
+ * teste manual com nota longa).
  */
 export function revealDelta(viewport: Frame, input: Frame): number {
-  if (input.height + 2 * MARGIN > viewport.height) return 0;
-  const below = input.y + input.height + MARGIN - (viewport.y + viewport.height);
+  const top = viewport.y + MARGIN;
+  const bottom = viewport.y + viewport.height - MARGIN;
+  if (input.height + MARGIN > viewport.height) {
+    if (input.y < viewport.y || input.y > bottom) return input.y - top;
+    return 0;
+  }
+  const below = input.y + input.height - bottom;
   if (below > 0) return below;
-  const above = viewport.y + MARGIN - input.y;
+  const above = top - input.y;
   if (above > 0) return -above;
   return 0;
 }

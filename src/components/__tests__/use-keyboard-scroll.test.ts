@@ -19,9 +19,23 @@ describe('revealDelta', () => {
     expect(revealDelta(viewport, { y: 50, height: 40 })).toBe(-74);
   });
 
-  it('não mexe em campo mais alto que a área visível (nota longa)', () => {
+  it('não mexe em campo mais alto que a área visível com o topo à vista (nota longa)', () => {
     expect(revealDelta(viewport, { y: 150, height: 900 })).toBe(0);
-    expect(revealDelta(viewport, { y: 150, height: 360 })).toBe(0);
+    expect(revealDelta(viewport, { y: 150, height: 380 })).toBe(0);
+  });
+
+  it('rola campo que cabe só com a folga de baixo', () => {
+    // 360 + 24 cabe em 400: termina em 476
+    expect(revealDelta(viewport, { y: 150, height: 360 })).toBe(34);
+  });
+
+  it('traz o topo de um campo alto que ficou embaixo do teclado', () => {
+    // topo em 520 (abaixo da área) → vai para 100 + 24 = 124
+    expect(revealDelta(viewport, { y: 520, height: 400 })).toBe(396);
+  });
+
+  it('traz o topo de um campo alto que ficou acima da área', () => {
+    expect(revealDelta(viewport, { y: 40, height: 900 })).toBe(-84);
   });
 });
 
@@ -102,6 +116,14 @@ describe('useKeyboardScroll', () => {
     show?.(kb(420));
     jest.runAllTimers();
     expect(scrollTo).toHaveBeenCalledWith({ y: 144, animated: true });
+  });
+
+  it('ignora topo de teclado acima do ScrollView e usa a área inteira', async () => {
+    // screenY 80 < topo do ScrollView (100): não pode zerar a área visível
+    const { scrollTo } = await setup({ y: 200, h: 40 }, 0);
+    show?.(kb(80));
+    jest.runAllTimers();
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 
   it('remove o listener e cancela a medição pendente ao desmontar', async () => {

@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { ActivityIndicator, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { Faces } from '@/components/EmptyState';
+import { Faces } from '@/components/faces';
 import { NixText } from '@/components/NixText';
 import { PressableScale } from '@/components/PressableScale';
 import { Fonts, Radius, readableOn } from '@/theme/palette';

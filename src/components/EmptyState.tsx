@@ -5,18 +5,8 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTim
 
 import { useNixTheme } from '@/theme/use-nix-theme';
 
+import { Faces, type Face } from './faces';
 import { NixText } from './NixText';
-
-/** Expressões da caveira do nix (traço em alfa, tingido com a cor do tema). */
-export const Faces = {
-  neutro: require('../../assets/images/faces/neutro.png'),
-  triste: require('../../assets/images/faces/triste.png'),
-  feliz: require('../../assets/images/faces/feliz.png'),
-  surpreso: require('../../assets/images/faces/surpreso.png'),
-  bravo: require('../../assets/images/faces/bravo.png'),
-} as const;
-
-export type Face = keyof typeof Faces;
 
 /** Estado vazio com a caveira do nix flutuando devagar. */
 export function EmptyState({ face, title, hint }: { face: Face; title: string; hint: string }) {

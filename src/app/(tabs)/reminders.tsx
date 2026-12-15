@@ -41,7 +41,7 @@ export default function RemindersTab() {
       <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 200 }} showsVerticalScrollIndicator={false}>
         {visible.length === 0 ? (
           <EmptyState
-            emoji="🔔"
+            face={filter === 'concluidos' ? 'bravo' : 'triste'}
             title={filter === 'concluidos' ? 'Nada concluído ainda' : 'Nenhum lembrete por aqui'}
             hint="Toque em + e descreva do seu jeito. A IA cuida do resto."
           />

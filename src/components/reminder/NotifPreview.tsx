@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { ActivityIndicator, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { Faces } from '@/components/faces';
 import { NixText } from '@/components/NixText';
 import { PressableScale } from '@/components/PressableScale';
 import { Fonts, Radius, readableOn } from '@/theme/palette';
@@ -26,7 +28,7 @@ export function NotifPreview({ emoji, color, title, body, onTitle, onBody, onPol
     <View style={[styles.card, { borderColor: `${color}66`, shadowColor: t.shadow, backgroundColor: t.surfaceSolid }]}>
       <View style={styles.head}>
         <View style={[styles.appIcon, { backgroundColor: color }]}>
-          <NixText style={{ color: readableOn(color, t.ink, t.text), fontSize: 11, fontFamily: Fonts.bodyBold }}>❦</NixText>
+          <Image source={Faces.neutro} tintColor={readableOn(color, t.ink, t.text)} contentFit="contain" style={styles.appGlyph} accessible={false} />
         </View>
         <NixText variant="caption" style={{ flex: 1 }}>
           NIX · agora
@@ -79,6 +81,7 @@ const styles = StyleSheet.create({
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   appIcon: { width: 20, height: 20, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  appGlyph: { width: 15, height: 15 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   title: { flex: 1, fontFamily: Fonts.bodyBold, fontSize: 15, paddingVertical: 2 },
   body: { fontFamily: Fonts.body, fontSize: 14, paddingVertical: 2, minHeight: 22 },

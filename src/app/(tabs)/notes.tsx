@@ -49,7 +49,7 @@ export default function NotesTab() {
 
       <ScrollView contentContainerStyle={{ paddingBottom: 200 }} showsVerticalScrollIndicator={false}>
         {visible.length === 0 ? (
-          <EmptyState emoji="📝" title={q ? 'Nada encontrado' : 'Nenhuma nota ainda'} hint="Toque em + para escrever. Fixe uma nota no widget da tela inicial." />
+          <EmptyState face={q ? 'surpreso' : 'neutro'} title={q ? 'Nada encontrado' : 'Nenhuma nota ainda'} hint="Toque em + para escrever. Fixe uma nota no widget da tela inicial." />
         ) : (
           <View style={styles.grid}>
             {columns.map((col, c) => (

@@ -39,7 +39,7 @@ export default function BoardsTab() {
       <Header label="Quadro dos sonhos" title="Para onde você vai?" />
       <ScrollView contentContainerStyle={{ paddingBottom: 200 }} showsVerticalScrollIndicator={false}>
         {boards.length === 0 ? (
-          <EmptyState emoji="🥀" title="Seu primeiro quadro infinito" hint="Notas, metas, fotos e palavras numa tela sem margens. Toque em +." />
+          <EmptyState face="feliz" title="Seu primeiro quadro infinito" hint="Notas, metas, fotos e palavras numa tela sem margens. Toque em +." />
         ) : (
           <View style={styles.grid}>
             {boards.map((b, i) => (

@@ -31,15 +31,17 @@ const frame =
   (cb) =>
     cb(0, y, 300, h);
 
+const kb = (screenY: number) => ({ endCoordinates: { screenY } });
+
 describe('useKeyboardScroll', () => {
-  let show: (() => void) | undefined;
+  let show: ((e: { endCoordinates: { screenY: number } }) => void) | undefined;
   const remove = jest.fn();
 
   beforeEach(() => {
     jest.useFakeTimers();
     show = undefined;
     remove.mockClear();
-    jest.spyOn(Keyboard, 'addListener').mockImplementation(((event: string, cb: () => void) => {
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((event: string, cb: typeof show) => {
       if (event === 'keyboardDidShow') show = cb;
       return { remove };
     }) as unknown as typeof Keyboard.addListener);
@@ -67,7 +69,7 @@ describe('useKeyboardScroll', () => {
 
   it('rola a partir do offset atual só depois de o layout assentar', async () => {
     const { scrollTo } = await setup({ y: 600, h: 40 }, 300);
-    show?.();
+    show?.(kb(520));
     jest.advanceTimersByTime(149);
     expect(scrollTo).not.toHaveBeenCalled();
     jest.advanceTimersByTime(1);
@@ -76,26 +78,35 @@ describe('useKeyboardScroll', () => {
 
   it('não passa do topo ao rolar para cima', async () => {
     const { scrollTo } = await setup({ y: 50, h: 40 }, 10);
-    show?.();
+    show?.(kb(520));
     jest.runAllTimers();
     expect(scrollTo).toHaveBeenCalledWith({ y: 0, animated: true });
   });
 
   it('não rola sem campo focado nem com o campo visível', async () => {
     const a = await setup(null, 0);
-    show?.();
+    show?.(kb(520));
     jest.runAllTimers();
     expect(a.scrollTo).not.toHaveBeenCalled();
     await a.unmount();
     const b = await setup({ y: 200, h: 40 }, 0);
-    show?.();
+    show?.(kb(520));
     jest.runAllTimers();
     expect(b.scrollTo).not.toHaveBeenCalled();
   });
 
+  it('limita a área visível pelo topo do teclado quando o padding fica curto', async () => {
+    // ScrollView vai até 500, mas o teclado começa em 420 (ex.: modal no iOS):
+    // campo em 400..440 precisa terminar em 420 - 24 = 396.
+    const { scrollTo } = await setup({ y: 400, h: 40 }, 100);
+    show?.(kb(420));
+    jest.runAllTimers();
+    expect(scrollTo).toHaveBeenCalledWith({ y: 144, animated: true });
+  });
+
   it('remove o listener e cancela a medição pendente ao desmontar', async () => {
     const { scrollTo, unmount } = await setup({ y: 600, h: 40 }, 0);
-    show?.();
+    show?.(kb(520));
     await unmount();
     jest.runAllTimers();
     expect(remove).toHaveBeenCalled();

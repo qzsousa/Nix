@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Keyboard, TextInput, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
+import { Keyboard, TextInput, type KeyboardEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 
 /** Folga entre o campo focado e a borda de cima do teclado. */
 const MARGIN = 24;
@@ -44,7 +44,8 @@ export function useKeyboardScroll() {
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const sub = Keyboard.addListener('keyboardDidShow', () => {
+    const sub = Keyboard.addListener('keyboardDidShow', (e: KeyboardEvent) => {
+      const keyboardTop = e.endCoordinates.screenY;
       clearTimeout(timer);
       timer = setTimeout(() => {
         const input = TextInput.State.currentlyFocusedInput();
@@ -53,7 +54,10 @@ export function useKeyboardScroll() {
         if (!input || !scroll || !node) return;
         node.measureInWindow((_sx: number, sy: number, _sw: number, sh: number) => {
           input.measureInWindow((_ix, iy, _iw, ih) => {
-            const delta = revealDelta({ y: sy, height: sh }, { y: iy, height: ih });
+            // Usa o topo real do teclado: se o padding do KeyboardAvoidingView
+            // ficar curto (ex.: modal no iOS), a área visível não o atravessa.
+            const bottom = keyboardTop > sy ? Math.min(sy + sh, keyboardTop) : sy + sh;
+            const delta = revealDelta({ y: sy, height: bottom - sy }, { y: iy, height: ih });
             if (delta !== 0) scroll.scrollTo({ y: Math.max(0, offset.current + delta), animated: true });
           });
         });
